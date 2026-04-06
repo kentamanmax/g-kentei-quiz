@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G検定 対策クイズ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+    background: #0f0f1a;
+    color: #e8e8f0;
+    min-height: 100vh;
+  }
+
+  /* ===== TOP SCREEN ===== */
+  #top-screen {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 2rem;
+  }
+  .top-title {
+    font-size: 2.2rem; font-weight: 800;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: .4rem; text-align: center;
+  }
+  .top-subtitle { color: #9ca3af; margin-bottom: 2.5rem; font-size: .95rem; }
+  .chapter-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem; width: 100%; max-width: 800px;
+  }
+  .chapter-card {
+    background: #1a1a2e; border: 1px solid #2d2d4a;
+    border-radius: 16px; padding: 1.5rem;
+    transition: all .25s; position: relative; overflow: hidden;
+  }
+  .chapter-card:hover { transform: translateY(-3px); border-color: #7c3aed; box-shadow: 0 8px 30px rgba(124,58,237,.25); }
+  .chapter-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #7c3aed, #06b6d4);
+  }
+  .chapter-icon { font-size: 2rem; margin-bottom: .6rem; }
+  .chapter-name { font-size: 1.1rem; font-weight: 700; margin-bottom: .3rem; }
+  .chapter-meta { font-size: .82rem; color: #9ca3af; }
+  .chapter-status {
+    display: inline-block; margin-top: .6rem; padding: .2rem .7rem;
+    border-radius: 20px; font-size: .75rem; font-weight: 600;
+  }
+  .status-done { background: #052e16; color: #4ade80; border: 1px solid #166534; }
+  .status-progress { background: #1c1917; color: #fb923c; border: 1px solid #92400e; }
+
+  .card-btns { display: flex; gap: .5rem; margin-top: 1rem; }
+  .card-btn {
+    flex: 1; padding: .55rem .4rem; border-radius: 10px; border: none;
+    font-size: .82rem; font-weight: 700; cursor: pointer; transition: all .2s;
+  }
+  .card-btn-10 {
+    background: #1e1e35; color: #c4b5fd; border: 1px solid #4c1d95;
+  }
+  .card-btn-10:hover { background: #2d2550; border-color: #7c3aed; }
+  .card-btn-all {
+    background: linear-gradient(135deg, #7c3aed, #06b6d4); color: white;
+  }
+  .card-btn-all:hover { opacity: .85; }
+
+  .all-btn-wrap { margin-top: 1.5rem; display: flex; gap: .75rem; flex-wrap: wrap; justify-content: center; }
+  .all-btn {
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    color: white; border: none; padding: .9rem 2rem;
+    border-radius: 50px; font-size: .95rem; font-weight: 700;
+    cursor: pointer; transition: all .25s;
+  }
+  .all-btn-10 {
+    background: #1a1a2e; color: #c4b5fd;
+    border: 1.5px solid #4c1d95; padding: .9rem 2rem;
+    border-radius: 50px; font-size: .95rem; font-weight: 700;
+    cursor: pointer; transition: all .25s;
+  }
+  .all-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(124,58,237,.4); }
+  .all-btn-10:hover { transform: translateY(-2px); border-color: #7c3aed; }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quiz-screen { display: none; min-height: 100vh; padding: 1.5rem; max-width: 720px; margin: 0 auto; }
+
+  .quiz-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+  .back-btn {
+    background: #1a1a2e; border: 1px solid #2d2d4a; color: #9ca3af;
+    padding: .5rem 1rem; border-radius: 8px; cursor: pointer; font-size: .85rem;
+    transition: all .2s;
+  }
+  .back-btn:hover { border-color: #7c3aed; color: #c4b5fd; }
+  .quiz-title { font-size: 1rem; font-weight: 700; color: #c4b5fd; flex: 1; }
+  .question-counter { font-size: .85rem; color: #9ca3af; white-space: nowrap; }
+
+  .progress-bar-wrap { background: #1a1a2e; border-radius: 99px; height: 6px; margin-bottom: 2rem; }
+  .progress-bar-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #7c3aed, #06b6d4);
+    transition: width .4s ease;
+  }
+
+  .question-card {
+    background: #1a1a2e; border: 1px solid #2d2d4a;
+    border-radius: 16px; padding: 1.8rem; margin-bottom: 1.2rem;
+  }
+  .question-num { font-size: .75rem; color: #7c3aed; font-weight: 700; text-transform: uppercase; margin-bottom: .6rem; letter-spacing: .05em; }
+  .question-text { font-size: 1.05rem; line-height: 1.7; font-weight: 600; }
+
+  .choices { display: flex; flex-direction: column; gap: .75rem; }
+  .choice-btn {
+    background: #12121f; border: 1.5px solid #2d2d4a;
+    border-radius: 12px; padding: 1rem 1.2rem;
+    text-align: left; cursor: pointer; font-size: .95rem;
+    color: #e8e8f0; transition: all .2s; line-height: 1.5;
+    display: flex; align-items: flex-start; gap: .8rem;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: #7c3aed; background: #1e1e35; }
+  .choice-label {
+    min-width: 26px; height: 26px; border-radius: 50%;
+    background: #2d2d4a; display: flex; align-items: center; justify-content: center;
+    font-size: .8rem; font-weight: 700; flex-shrink: 0;
+  }
+  .choice-btn.correct { border-color: #22c55e; background: #052e16; }
+  .choice-btn.correct .choice-label { background: #22c55e; color: #000; }
+  .choice-btn.wrong { border-color: #ef4444; background: #2d1515; }
+  .choice-btn.wrong .choice-label { background: #ef4444; color: #fff; }
+  .choice-btn:disabled { cursor: not-allowed; }
+
+  .explanation {
+    background: #0d1f15; border: 1px solid #166534;
+    border-radius: 12px; padding: 1rem 1.2rem;
+    margin-top: .75rem; font-size: .88rem; line-height: 1.7; color: #86efac;
+    display: none;
+  }
+  .explanation.show { display: block; }
+  .explanation strong { color: #4ade80; }
+
+  .next-btn {
+    display: none; width: 100%; margin-top: 1rem;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    color: white; border: none; padding: 1rem;
+    border-radius: 12px; font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all .25s;
+  }
+  .next-btn:hover { opacity: .9; transform: translateY(-1px); }
+  .next-btn.show { display: block; }
+
+  /* ===== RESULT SCREEN ===== */
+  #result-screen { display: none; min-height: 100vh; padding: 2rem; max-width: 600px; margin: 0 auto; }
+  .result-card {
+    background: #1a1a2e; border: 1px solid #2d2d4a;
+    border-radius: 20px; padding: 2rem; text-align: center; margin-top: 2rem;
+  }
+  .result-icon { font-size: 4rem; margin-bottom: 1rem; }
+  .result-score { font-size: 3.5rem; font-weight: 800; margin-bottom: .3rem; }
+  .score-s { background: linear-gradient(135deg, #f59e0b, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .score-a { background: linear-gradient(135deg, #7c3aed, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .score-b { background: linear-gradient(135deg, #22c55e, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .score-c { color: #9ca3af; }
+  .result-label { font-size: 1.2rem; font-weight: 700; margin-bottom: .3rem; }
+  .result-comment { color: #9ca3af; margin-bottom: 2rem; font-size: .9rem; line-height: 1.6; }
+  .result-stats { display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 1.8rem; font-weight: 800; }
+  .stat-label { font-size: .75rem; color: #9ca3af; }
+  .result-buttons { display: flex; gap: .75rem; flex-direction: column; }
+  .result-btn {
+    padding: .9rem; border-radius: 12px; font-size: .95rem; font-weight: 700;
+    cursor: pointer; transition: all .25s; border: none;
+  }
+  .btn-retry { background: linear-gradient(135deg, #7c3aed, #06b6d4); color: white; }
+  .btn-home { background: #1a1a2e; color: #c4b5fd; border: 1px solid #2d2d4a; }
+  .btn-retry:hover, .btn-home:hover { opacity: .85; transform: translateY(-1px); }
+
+  /* wrong answers list */
+  .wrong-list { margin-top: 2rem; text-align: left; }
+  .wrong-list h3 { font-size: .9rem; color: #9ca3af; margin-bottom: 1rem; }
+  .wrong-item {
+    background: #12121f; border: 1px solid #2d2d4a; border-radius: 10px;
+    padding: .9rem 1rem; margin-bottom: .5rem; font-size: .83rem; line-height: 1.6;
+  }
+  .wrong-q { color: #e8e8f0; font-weight: 600; margin-bottom: .3rem; }
+  .wrong-ans { color: #86efac; }
+  .wrong-your { color: #f87171; }
+
+  @media (max-width: 480px) {
+    .top-title { font-size: 1.6rem; }
+    .chapter-grid { grid-template-columns: 1fr; }
+    .question-text { font-size: .95rem; }
+    .choice-btn { font-size: .88rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== TOP SCREEN ===== -->
+<div id="top-screen">
+  <div class="top-title">G検定 対策クイズ</div>
+  <div class="top-subtitle">学習ノートをもとにした実力チェック</div>
+  <div class="chapter-grid" id="chapter-grid"></div>
+  <div class="all-btn-wrap">
+    <button class="all-btn-10" onclick="startAll(10)">全チャプター ランダム10問</button>
+    <button class="all-btn" onclick="startAll(0)">全チャプター一括（185問）</button>
+  </div>
+</div>
+
+<!-- ===== QUIZ SCREEN ===== -->
+<div id="quiz-screen">
+  <div class="quiz-header">
+    <button class="back-btn" onclick="goHome()">← ホーム</button>
+    <div class="quiz-title" id="quiz-chapter-title"></div>
+    <div class="question-counter" id="question-counter"></div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill"></div>
+  </div>
+  <div class="question-card">
+    <div class="question-num" id="q-num"></div>
+    <div class="question-text" id="q-text"></div>
+  </div>
+  <div class="choices" id="choices"></div>
+  <div class="explanation" id="explanation"></div>
+  <button class="next-btn" id="next-btn" onclick="nextQuestion()">次の問題へ →</button>
+</div>
+
+<!-- ===== RESULT SCREEN ===== -->
+<div id="result-screen">
+  <div class="result-card" id="result-card"></div>
+</div>
+
+<script>
+// =============================================================
+// QUESTION DATA
+// =============================================================
+const chapters = [
+  {
+    id: 1,
+    icon: '🤖',
+    name: 'CHAPTER 1',
+    title: '人工知能',
+    status: 'done',
+    questions: [
+      {
+        q: '第1次AIブームの中心技術は何ですか？',
+        choices: ['探索・推論', '知識・ルールベース', '機械学習', 'ディープラーニング'],
+        correct: 0,
+        exp: '第1次AIブーム（1950〜60年代）は「探索・推論」が中心。チューリングテストやELIZAが代表例。'
+      },
+      {
+        q: 'チューリングテストを提案したのは誰ですか？',
+        choices: ['アラン・チューリング', 'ジョン・マッカーシー', 'ダグラス・レナート', 'ゴードン・ムーア'],
+        correct: 0,
+        exp: 'アラン・チューリングが1950年に提案。人間がAIと会話してAIだと見抜けなければ知能があると判定する。'
+      },
+      {
+        q: '1956年にダートマス会議を主催し「AI」という言葉を作ったのは誰ですか？',
+        choices: ['ジョン・マッカーシー', 'アラン・チューリング', 'ジョセフ・ワイゼンバウム', 'レイ・カーツワイル'],
+        correct: 0,
+        exp: 'ジョン・マッカーシーが1956年のダートマス会議で「Artificial Intelligence（人工知能）」という言葉を初めて使った。'
+      },
+      {
+        q: '世界初のチャットボット「ELIZA」を開発したのは誰ですか？',
+        choices: ['ジョセフ・ワイゼンバウム', 'アラン・チューリング', 'ジョン・マッカーシー', 'ゴードン・ムーア'],
+        correct: 0,
+        exp: 'ジョセフ・ワイゼンバウムが1966年にELIZAを開発。世界初のチャットボットとして知られる。'
+      },
+      {
+        q: 'ムーアの法則として正しいのはどれですか？',
+        choices: ['トランジスタ数は約2年で2倍になる', '技術進歩は指数関数的に加速する', '計算速度は毎年10倍になる', 'AIの性能は3年で2倍になる'],
+        correct: 0,
+        exp: 'ゴードン・ムーアが1965年に提唱。「半導体チップのトランジスタ数は約2年で2倍になる」という経験則。'
+      },
+      {
+        q: '幅優先探索（BFS）の特徴として正しいのはどれですか？',
+        choices: ['最短ルートを保証するがメモリを多く使う', '最短ルートは保証せずメモリは少ない', '最短ルートを保証しメモリも少ない', '最短ルートは保証せずメモリも多い'],
+        correct: 0,
+        exp: 'BFSは横に広がるように探索するため最短ルートを保証するが、多くのノードをメモリに保持する必要がある。'
+      },
+      {
+        q: '深さ優先探索（DFS）の特徴として正しいのはどれですか？',
+        choices: ['縦に深く潜り最短ルートは保証しないがメモリが少ない', '横に広がり最短ルートを保証しメモリが多い', '縦に深く潜り最短ルートを保証しメモリが多い', '横に広がり最短ルートは保証しないがメモリが少ない'],
+        correct: 0,
+        exp: 'DFSは縦方向に深く探索するため、メモリ消費は少ないが最短ルートの保証がない。'
+      },
+      {
+        q: '世界初のエキスパートシステムで化学分野（分子構造推定）に使われたのはどれですか？',
+        choices: ['DENDRAL', 'MYCIN', 'XCON', 'ELIZA'],
+        correct: 0,
+        exp: 'DENDRALは1969年に開発された世界初のエキスパートシステム。化学分野で分子構造を推定した。'
+      },
+      {
+        q: '医療分野（感染症診断）のエキスパートシステムはどれですか？',
+        choices: ['MYCIN', 'DENDRAL', 'XCON', 'ELIZA'],
+        correct: 0,
+        exp: 'MYCINは感染症の診断と抗生物質の処方を支援するエキスパートシステム。'
+      },
+      {
+        q: '第2次AIブームの限界は何でしたか？',
+        choices: ['知識入力が大変で想定外に弱い', '現実の複雑な問題に対応できない', 'データ量が足りない', '計算能力が不足'],
+        correct: 0,
+        exp: '第2次AIブームのエキスパートシステムは、知識をすべて人間が入力する必要があり、想定外の状況に対応できないことが限界だった。'
+      },
+      {
+        q: 'フレーム問題とは何ですか？',
+        choices: ['ある行動をしたとき何が変わって何が変わらないかをAIが判断できない問題', 'AIが身体を持てないという問題', 'チューリングテストに合格できない問題', '知識が多すぎて検索できない問題'],
+        correct: 0,
+        exp: 'フレーム問題はAI研究の古典的な問題。行動による変化と不変のものを区別して表現することの難しさを指す。'
+      },
+      {
+        q: '意味ネットワークとはどのような知識表現手法ですか？',
+        choices: ['言葉と言葉の関係をネットワークで表現する手法', '物事の情報をスロット（枠）に整理する手法', '概念の階層関係を体系的に整理する手法', '知識を論理式で表現する手法'],
+        correct: 0,
+        exp: '意味ネットワークは「犬はペット」「ペットは動物」のように、概念どうしの関係をネットワーク構造で表現する。'
+      },
+      {
+        q: 'フレームとはどのような知識表現手法ですか？',
+        choices: ['物事の情報をスロット（枠）に整理する手法', '言葉と言葉の関係をネットワークで表現する手法', '概念の階層関係を体系的に整理する手法', '知識を論理式で表現する手法'],
+        correct: 0,
+        exp: 'フレームは「椅子」という概念なら「脚の数：4、素材：木、用途：座る」のようにスロットで情報を整理する。'
+      },
+      {
+        q: 'オントロジーとはどのような知識表現手法ですか？',
+        choices: ['概念の階層関係を体系的に整理する手法', '言葉と言葉の関係をネットワークで表現する手法', '物事の情報をスロット（枠）に整理する手法', '知識を論理式で表現する手法'],
+        correct: 0,
+        exp: 'オントロジーは「動物→哺乳類→犬→柴犬」のように、概念の上位・下位関係を体系的に整理する手法。'
+      },
+      {
+        q: 'Cycプロジェクトを開始したのは誰ですか？',
+        choices: ['ダグラス・レナート', 'レイ・カーツワイル', 'ゴードン・ムーア', 'ジョン・マッカーシー'],
+        correct: 0,
+        exp: 'ダグラス・レナートが1984年に開始。「encyclopedia（百科事典）」が名前の由来で、人間の常識をすべてコンピュータに詰め込もうとした。'
+      },
+      {
+        q: 'シンギュラリティとは何ですか？',
+        choices: ['AIが人間の知能を超える転換点（2045年と予測）', '技術進歩が止まる時点', '最初のAIが誕生した年', '機械学習が開発された時点'],
+        correct: 0,
+        exp: 'レイ・カーツワイルが提唱。AIが人間の知能を超える技術的転換点で、2045年と予測されている。'
+      },
+      {
+        q: 'セマンティックウェブとは何ですか？',
+        choices: ['コンピュータがウェブ上の情報の意味を理解できるようにする概念', 'ウェブサイトの見た目を統一する仕組み', 'データをリンクでつなぐ取り組み', 'AIがウェブを自動生成する技術'],
+        correct: 0,
+        exp: 'セマンティックウェブはW3Cが推進する概念。機械がウェブ上のデータの意味・関係を理解して活用できるようにする。'
+      },
+      {
+        q: 'LOD（Linked Open Data）とは何ですか？',
+        choices: ['データをオープンに公開しリンクでつなぐ取り組みでセマンティックウェブを実現する手段', '大量データを圧縮して保存する技術', 'ウェブページを高速化する規格', 'AIがデータを自動収集する仕組み'],
+        correct: 0,
+        exp: 'LODはデータをオープンな形式で公開し、URIでリンクしあうことでセマンティックウェブを実現する取り組み。'
+      },
+      {
+        q: '収穫加速の法則を提唱したのは誰ですか？',
+        choices: ['レイ・カーツワイル', 'ゴードン・ムーア', 'ジョン・マッカーシー', 'アラン・チューリング'],
+        correct: 0,
+        exp: 'レイ・カーツワイルが提唱。技術の進歩は線形ではなく指数関数的に加速するという法則。'
+      },
+      {
+        q: '「身体性」とはどのような考え方ですか？',
+        choices: ['知能は身体を持って環境と関わることで生まれるという考え方', '身体を持たないAIは危険だという考え方', 'ロボットには必ず身体が必要という工学的原則', 'コンピュータの処理能力は身体的な要素に依存する考え方'],
+        correct: 0,
+        exp: '身体性（embodiment）は認知科学・ロボット工学の概念。純粋な記号処理だけでは知能は生まれず、身体を通じた環境との相互作用が必要だという考え方。'
+      },
+      {
+        q: 'チューリングテストの内容として正しいのはどれですか？',
+        choices: ['人間がAIと会話してAIだと見抜けなければ知能があると判定する', 'AIが数学のテストに合格すれば知能があると判定する', 'AIが人間と同じ行動ができれば知能があると判定する', 'AIが囲碁に勝てば知能があると判定する'],
+        correct: 0,
+        exp: 'チューリングテストは1950年に提案。人間の審査員がAIと自然言語で会話し、AIと気づかなければAIに知能があると判定する。'
+      },
+      {
+        q: 'Cycプロジェクトの名前の由来は何ですか？',
+        choices: ['encyclopedia（百科事典）', 'cycle（サイクル）', 'cyclone（台風）', 'cybernetics（サイバネティクス）'],
+        correct: 0,
+        exp: 'CycはencyClopedia（百科事典）の中間部分に由来。人間の常識知識を百科事典のように詰め込む目標を表している。'
+      },
+      {
+        q: '述語論理とはどのような知識表現手法ですか？',
+        choices: ['知識を論理式で表現する手法', '言葉の関係をネットワークで表現する手法', '物事の情報をスロットに整理する手法', '概念の階層を体系的に整理する手法'],
+        correct: 0,
+        exp: '述語論理は「∀x(人間(x) → 死ぬ(x))」のように、知識を論理式で形式的に表現する手法。'
+      },
+      {
+        q: 'XCONはどの分野のエキスパートシステムですか？',
+        choices: ['IT（コンピュータ部品構成）', '医療（感染症診断）', '化学（分子構造推定）', '法律（契約書審査）'],
+        correct: 0,
+        exp: 'XCONはDECが開発した、コンピュータの部品構成を自動的に最適化するエキスパートシステム。'
+      },
+      {
+        q: 'ゴードン・ムーアがムーアの法則を提唱したのは何年ですか？',
+        choices: ['1965年', '1950年', '1956年', '1984年'],
+        correct: 0,
+        exp: 'ゴードン・ムーアは1965年に論文でこの法則を提唱。半導体業界の目標としても機能した。'
+      },
+      {
+        q: 'チューリングテストが提案されたのは何年ですか？',
+        choices: ['1950年', '1945年', '1956年', '1966年'],
+        correct: 0,
+        exp: 'アラン・チューリングが1950年に論文「Computing Machinery and Intelligence」で提案した。'
+      },
+      {
+        q: '第3次AIブームの代表的なシステムとして正しくないものはどれですか？',
+        choices: ['DENDRAL', 'AlexNet', 'AlphaGo', 'ChatGPT'],
+        correct: 0,
+        exp: 'DENDRALは1960年代のエキスパートシステム（第2次AIブーム）。AlexNet・AlphaGo・ChatGPTは第3次AIブームの代表例。'
+      },
+      {
+        q: '第1次AIブームの代表的な出来事として正しいのはどれですか？',
+        choices: ['チューリングテストの提案とELIZAの開発', 'エキスパートシステムの普及', 'AlexNetによる画像認識の革新', 'ChatGPTの登場'],
+        correct: 0,
+        exp: '第1次AIブーム（1950〜60年代）の代表的な出来事はチューリングテスト（1950年）とELIZA（1966年）の開発。'
+      },
+      {
+        q: '第2次AIブームの中心技術は何ですか？',
+        choices: ['知識・ルールベース（エキスパートシステム）', '探索・推論', '機械学習・ディープラーニング', 'ニューラルネットワーク'],
+        correct: 0,
+        exp: '第2次AIブーム（1980〜90年代）は、専門家の知識をルールとして組み込んだエキスパートシステムが中心技術。'
+      },
+      {
+        q: '「AlphaGo」はどの組織が開発した囲碁AIですか？',
+        choices: ['DeepMind（Google傘下）', 'OpenAI', 'Meta AI', 'IBM'],
+        correct: 0,
+        exp: 'AlphaGoはGoogle傘下のDeepMindが開発。2016年にトッププロ棋士イ・セドルを破り世界的な注目を集めた。'
+      },
+      {
+        q: '「AIの3つのブーム」を古い順に正しく並べたものはどれですか？',
+        choices: ['探索・推論 → 知識・ルールベース → 機械学習・DL', '知識・ルールベース → 探索・推論 → 機械学習・DL', '機械学習・DL → 探索・推論 → 知識・ルールベース', '探索・推論 → 機械学習・DL → 知識・ルールベース'],
+        correct: 0,
+        exp: '第1次（探索・推論）→ 第2次（知識・ルールベース）→ 第3次（機械学習・ディープラーニング）の順。'
+      }
+    ]
+  },
+  {
+    id: 2,
+    icon: '⚙️',
+    name: 'CHAPTER 2',
+    title: '機械学習',
+    status: 'done',
+    questions: [
+      {
+        q: '機械学習の種類として正しくないものはどれですか？',
+        choices: ['転移学習', '教師あり学習', '教師なし学習', '強化学習'],
+        correct: 0,
+        exp: '機械学習の基本3種類は「教師あり・教師なし・強化学習」。転移学習は学習済みモデルを別タスクに適用する技術で、別カテゴリ。'
+      },
+      {
+        q: '教師あり学習の特徴として正しいのはどれですか？',
+        choices: ['正解ラベルありのデータで学習する', '正解ラベルなしで自動的にパターンを発見する', '報酬をもとにAIが自分で行動を学習する', '既存モデルを新しいタスクに適応させる'],
+        correct: 0,
+        exp: '教師あり学習はラベル付きデータ（入力と正解のペア）を使って学習する。スパム判定や画像認識が代表例。'
+      },
+      {
+        q: 'クラスタリングは機械学習のどの種類に該当しますか？',
+        choices: ['教師なし学習', '教師あり学習', '強化学習', '半教師あり学習'],
+        correct: 0,
+        exp: 'クラスタリングは正解ラベルなしでデータをグループに分ける手法なので教師なし学習に該当する。'
+      },
+      {
+        q: '「明日の気温予測」は分類・回帰のどちらの問題ですか？',
+        choices: ['回帰問題', '分類問題', 'クラスタリング問題', '強化学習問題'],
+        correct: 0,
+        exp: '回帰問題は連続値（数値）を予測する。気温・株価・売上予測などが代表例。カテゴリを予測するのが分類問題。'
+      },
+      {
+        q: '未学習（アンダーフィッティング）の状態はどれですか？',
+        choices: ['バイアスが高くバリアンスが低い', 'バイアスが低くバリアンスが高い', 'バイアスが低くバリアンスが低い', 'バイアスが高くバリアンスが高い'],
+        correct: 0,
+        exp: '未学習はモデルの表現力が不足した状態。バイアス（系統的誤差）が高く、バリアンスは低い。'
+      },
+      {
+        q: '過学習（オーバーフィッティング）の状態はどれですか？',
+        choices: ['バイアスが低くバリアンスが高い', 'バイアスが高くバリアンスが低い', 'バイアスが低くバリアンスが低い', 'バイアスが高くバリアンスが高い'],
+        correct: 0,
+        exp: '過学習は訓練データへの適合度が高すぎて汎化できない状態。バイアスは低いがバリアンス（データによるばらつき）が高い。'
+      },
+      {
+        q: '過学習の防止策として正しくないものはどれですか？',
+        choices: ['データ削減', '正則化', 'ドロップアウト', '早期終了（Early Stopping）'],
+        correct: 0,
+        exp: '過学習防止にはデータ増加・正則化・ドロップアウト・交差検証・早期終了が有効。データを削減すると逆に過学習しやすくなる。'
+      },
+      {
+        q: 'L1正則化（ラッソ）の特徴として正しいのはどれですか？',
+        choices: ['不要な特徴量の係数を0にする（特徴量選択が可能）', '係数を小さくするが0にはしない（多重共線性に有効）', 'L1とL2を組み合わせたもの', '学習率を自動調整する'],
+        correct: 0,
+        exp: 'L1正則化は重みの絶対値の和をペナルティとして加える。不要な特徴量の係数をちょうど0にするスパース解が得られる。'
+      },
+      {
+        q: 'L2正則化（リッジ）の特徴として正しいのはどれですか？',
+        choices: ['係数を小さくするが0にはしない（多重共線性に有効）', '不要な特徴量の係数を0にする（特徴量選択が可能）', 'L1とL2を組み合わせたもの', '確率的勾配降下法を改善したもの'],
+        correct: 0,
+        exp: 'L2正則化は重みの二乗和をペナルティとして加える。係数を小さく抑えるが完全に0にはしない。多重共線性への対処に有効。'
+      },
+      {
+        q: 'SVMの「マージン最大化」とは何ですか？',
+        choices: ['決定境界と最も近いデータ点との距離を最大化すること', 'データをできるだけ多くの領域に分割すること', '学習データの誤分類をゼロにすること', '特徴量の次元数を増やすこと'],
+        correct: 0,
+        exp: 'SVMは2クラスの境界線（超平面）と各クラスの最近傍点（サポートベクトル）との距離（マージン）を最大化して決定境界を決める。'
+      },
+      {
+        q: 'SVMのカーネルトリックとは何ですか？',
+        choices: ['実際に高次元変換せずに同じ結果を得る技法', 'データを低次元に圧縮する技法', '誤分類を許容するための変数を使う技法', '複数のSVMを組み合わせる技法'],
+        correct: 0,
+        exp: 'カーネルトリックは、データを実際に高次元空間に変換せず、カーネル関数の計算だけで高次元での内積を求められる数学的な技巧。'
+      },
+      {
+        q: 'アンサンブル学習のバギングの特徴として正しいのはどれですか？',
+        choices: ['並列学習で過学習防止が目的・代表例はランダムフォレスト', '直列学習で精度向上が目的・代表例はXGBoost', 'モデルのモデルを作る手法', '単一モデルの精度を上げる正則化手法'],
+        correct: 0,
+        exp: 'バギングはデータをランダムサンプリングして複数のモデルを並列に学習し、多数決や平均で予測する。ランダムフォレストが代表例。'
+      },
+      {
+        q: 'ブースティングの代表例はどれですか？',
+        choices: ['XGBoost', 'ランダムフォレスト', 'SVM', 'ナイーブベイズ'],
+        correct: 0,
+        exp: 'ブースティングは弱学習器を直列につなぎ、前の学習器の誤りを次が修正していく手法。XGBoost・LightGBMが代表例。'
+      },
+      {
+        q: 'k-means法の特徴として正しいのはどれですか？',
+        choices: ['クラスター数kを事前に指定する非階層型クラスタリング', 'クラスター数不要でデンドログラムで可視化できる', '分散が最大になる方向を求める次元削減手法', '正解ラベルを使って分類する教師あり学習'],
+        correct: 0,
+        exp: 'k-means法はクラスター数kを指定し、各データを最近傍の重心に割り当てて重心を更新する操作を繰り返す非階層型クラスタリング。'
+      },
+      {
+        q: '主成分分析（PCA）の目的は何ですか？',
+        choices: ['データの分散が最大になる方向を主成分として次元削減を行う', 'データをクラスターに分けてパターンを発見する', '正解ラベルを使って予測モデルを構築する', '画像の特徴量を自動で抽出する'],
+        correct: 0,
+        exp: 'PCAは分散が最大になる方向（主成分）を見つけ、重要な情報を保持しながら次元を削減する教師なし学習の手法。'
+      },
+      {
+        q: 'FN（False Negative）の意味として正しいのはどれですか？',
+        choices: ['陽性を陰性と誤って予測（最も危険なケース）', '陰性を陽性と誤って予測', '陽性を陽性と正しく予測', '陰性を陰性と正しく予測'],
+        correct: 0,
+        exp: 'FNは見逃し。がん検診でがんを見逃したり、不正アクセスを見逃したりするケースで最も危険。'
+      },
+      {
+        q: '適合率（Precision）の計算式はどれですか？',
+        choices: ['TP / (TP + FP)', 'TP / (TP + FN)', '(TP + TN) / 全データ', 'TP / (TP + TN)'],
+        correct: 0,
+        exp: '適合率は「陽性と予測した中で本当に陽性の割合」。誤検知（FP）を減らしたいとき重視する（スパムフィルターなど）。'
+      },
+      {
+        q: '再現率（Recall）が特に重視される場面はどれですか？',
+        choices: ['見逃しを減らしたい場合（がん検診など）', '誤検知を減らしたい場合（スパムフィルターなど）', '全体的な正解率を上げたい場合', '計算コストを抑えたい場合'],
+        correct: 0,
+        exp: '再現率はTP/(TP+FN)。見逃し（FN）を最小化したいがん検診・詐欺検知などで重要。'
+      },
+      {
+        q: 'F1スコアとは何ですか？',
+        choices: ['適合率と再現率の調和平均', '正解率と再現率の算術平均', '適合率と正解率の相乗平均', 'AUCとROCの調和平均'],
+        correct: 0,
+        exp: 'F1スコアは適合率（Precision）と再現率（Recall）のバランスをとる指標で、2PR/(P+R)で計算する調和平均。'
+      },
+      {
+        q: 'AUCとは何ですか？',
+        choices: ['ROC曲線の下の面積で1に近いほど良いモデル', '正解率の別名', '再現率と適合率の差', 'F値の別名'],
+        correct: 0,
+        exp: 'AUC（Area Under the Curve）はROC曲線下の面積。0.5がランダム、1.0が完璧な分類器で、クラス不均衡データにも使える。'
+      },
+      {
+        q: 'ハイパーパラメータの例として正しいのはどれですか？',
+        choices: ['学習率・層の数・k（k-meansのクラスター数）', 'ニューラルネットワークの重み', '線形回帰の切片と傾き', 'モデルの予測値'],
+        correct: 0,
+        exp: 'ハイパーパラメータは学習前に人間が設定する値（学習率、層数、k）。パラメータ（重みなど）はモデルが学習で自動決定する。'
+      },
+      {
+        q: '多重共線性とは何ですか？',
+        choices: ['特徴量どうしが強く相関していることで予測が不安定になる問題', '複数のモデルを組み合わせることで精度が上がる現象', '次元が増えるほど必要なデータ量が増える問題', '過学習と未学習のバランスが崩れた状態'],
+        correct: 0,
+        exp: '多重共線性は複数の説明変数間の強い相関。係数の推定が不安定になり解釈が困難になる。L2正則化が有効な対処法。'
+      },
+      {
+        q: '次元の呪いとは何ですか？',
+        choices: ['次元が増えるほど必要なデータ量が爆発的に増える問題', '次元削減することで情報が失われる問題', '特徴量が多すぎてモデルが複雑になる問題', 'PCAで情報が損失する問題'],
+        correct: 0,
+        exp: '次元の呪いは高次元空間で起きる問題。次元が増えると空間が疎になり、同じデータ密度を保つために指数的に多くのデータが必要になる。'
+      },
+      {
+        q: 'ナイーブベイズの「ナイーブ（naive）」が意味することは何ですか？',
+        choices: ['全特徴量が互いに独立であると仮定すること', '単純な計算式しか使わないこと', '事前確率を使わないこと', '正規分布を仮定すること'],
+        correct: 0,
+        exp: 'ナイーブベイズは「素朴なベイズ」。特徴量がすべて独立という現実的でない（素朴な）仮定をおくが、計算が簡単で高速に動作する。'
+      },
+      {
+        q: 'エルボー法は何に使いますか？',
+        choices: ['k-means法の最適なクラスター数kを決める', 'SVMの最適なカーネルを選ぶ', 'ランダムフォレストの木の数を決める', 'ニューラルネットワークの層の数を決める'],
+        correct: 0,
+        exp: 'エルボー法はクラスター内誤差の変化をグラフ化し、改善が急激に鈍る「肘（elbow）」の点をk数として選ぶ手法。'
+      },
+      {
+        q: '階層クラスタリングの特徴として正しいのはどれですか？',
+        choices: ['クラスター数を事前に指定不要・デンドログラムで可視化できる', 'クラスター数kを事前に指定する必要がある', '分散が最大になる方向を求める', '正解ラベルを使った分類手法'],
+        correct: 0,
+        exp: '階層クラスタリングはk-meansと異なりkを指定せず、データを階層的にまとめる。結果はデンドログラム（樹形図）で可視化できる。'
+      },
+      {
+        q: 'スラック変数（ソフトマージンSVM）は何のために使いますか？',
+        choices: ['分類ミスをある程度許容して柔軟な境界線を引くため', 'SVMの次元を高くするため', '過学習を防止するため', '特徴量を選択するため'],
+        correct: 0,
+        exp: 'ソフトマージンSVMでは、完全に分離できないデータに対してスラック変数（ξ）を導入し、マージン内の侵犯を一定量許容する。'
+      },
+      {
+        q: 'Elastic Netとは何ですか？',
+        choices: ['L1正則化とL2正則化を組み合わせた手法', 'L1正則化の改良版', 'L2正則化の改良版', 'バギングとブースティングを組み合わせた手法'],
+        correct: 0,
+        exp: 'Elastic NetはL1（ラッソ）とL2（リッジ）の両方のペナルティを組み合わせた正則化手法。特徴量選択と多重共線性対策を両立できる。'
+      },
+      {
+        q: '「犬か猫か」を判定するタスクは分類・回帰のどちらですか？',
+        choices: ['分類問題', '回帰問題', 'クラスタリング', '強化学習'],
+        correct: 0,
+        exp: '分類問題は答えがカテゴリ（離散値）。「犬・猫・鳥」のどれかを予測するのは典型的な分類問題。'
+      },
+      {
+        q: '交差検証（Cross-Validation）の目的は何ですか？',
+        choices: ['モデルの汎化性能をより正確に評価すること', '学習データを増やすこと', '過学習を必ず防止すること', 'ハイパーパラメータを自動で決めること'],
+        correct: 0,
+        exp: '交差検証はデータを複数のfoldに分けてモデルを学習・評価し、平均精度を求める。過学習の検出と汎化性能の評価に使う。'
+      }
+    ]
+  },
+  {
+    id: 3,
+    icon: '🧠',
+    name: 'CHAPTER 3',
+    title: 'ディープラーニング',
+    status: 'progress',
+    questions: [
+      {
+        q: '隠れ層で現在最もよく使われる活性化関数はどれですか？',
+        choices: ['ReLU', 'シグモイド', 'ソフトマックス', 'tanh'],
+        correct: 0,
+        exp: 'ReLU（Rectified Linear Unit）はx>0でx、x≤0で0を返す。勾配消失問題の改善・計算の速さから隠れ層の主流になった。'
+      },
+      {
+        q: '多値分類の出力層で使われる活性化関数はどれですか？',
+        choices: ['ソフトマックス', 'ReLU', 'シグモイド', 'Leaky ReLU'],
+        correct: 0,
+        exp: 'ソフトマックス関数は各クラスの出力を確率として表現し、合計が1になる。多クラス分類の出力層で使う。'
+      },
+      {
+        q: 'ソフトマックス関数の特徴として正しいのはどれですか？',
+        choices: ['出力の合計が必ず1になる', '出力が0か1のどちらかになる', '負の値を0に変換する', '勾配消失問題を解決する'],
+        correct: 0,
+        exp: 'ソフトマックスはe^xi / Σe^xj で計算し、すべての出力の合計が1になる。確率として解釈できる。'
+      },
+      {
+        q: '勾配消失問題の主な原因はどれですか？',
+        choices: ['シグモイド・tanhの両端で勾配がほぼ0になるから', '学習率が高すぎるから', 'バッチサイズが小さすぎるから', 'データ量が多すぎるから'],
+        correct: 0,
+        exp: 'シグモイドは出力が0か1に近づくと微分値（勾配）がほぼ0になる。逆伝播で掛け合わさると深い層ほど勾配が消える。'
+      },
+      {
+        q: '勾配消失問題の解決策として正しいのはどれですか？',
+        choices: ['ReLU・残差接続・バッチ正規化', 'シグモイド・tanh・SGD', 'ドロップアウト・早期終了・交差検証', 'L1正則化・L2正則化・Elastic Net'],
+        correct: 0,
+        exp: '勾配消失にはReLU（勾配が消えにくい）・残差接続（勾配の経路確保）・バッチ正規化（勾配スケール安定化）が有効。'
+      },
+      {
+        q: 'Adamオプティマイザの特徴として正しいのはどれですか？',
+        choices: ['モメンタムとRMSPropを組み合わせた現在最もよく使われる手法', 'シンプルだがジグザグに進む最も基本的な手法', '勢いをつけて進む手法（SGDの改良）', 'パラメータごとに学習率を自動調整するが小さくなりすぎる問題がある'],
+        correct: 0,
+        exp: 'Adamはモメンタム（勢い）とRMSProp（パラメータ別学習率）を組み合わせた最適化アルゴリズム。現在最も広く使われる。'
+      },
+      {
+        q: 'AdaGradの問題点は何ですか？',
+        choices: ['学習が進むにつれ学習率が小さくなりすぎる', '学習率が大きくなりすぎる', '計算コストが高すぎる', '過学習しやすい'],
+        correct: 0,
+        exp: 'AdaGradは過去の勾配の二乗和で学習率を割るため、学習が進むと学習率が0に近づいて更新されなくなる問題がある。RMSPropがこれを改善した。'
+      },
+      {
+        q: 'エポック（Epoch）とはどのような概念ですか？',
+        choices: ['全データを1周学習すること', 'ミニバッチ1回の学習のこと', '1回の学習に使うデータ数', 'モデルの層の数'],
+        correct: 0,
+        exp: '1エポック = 全訓練データを一度すべて使って学習すること。通常は複数エポック繰り返してモデルを最適化する。'
+      },
+      {
+        q: 'バッチサイズ100・全データ1000の場合、1エポックのイテレーション数はいくつですか？',
+        choices: ['10', '100', '1000', '1'],
+        correct: 0,
+        exp: 'イテレーション数 = 全データ数 ÷ バッチサイズ = 1000 ÷ 100 = 10。1エポックで10回の重み更新が行われる。'
+      },
+      {
+        q: 'CNNの基本構造として正しい順序はどれですか？',
+        choices: ['畳み込み層 → プーリング層 → 全結合層', '全結合層 → 畳み込み層 → プーリング層', 'プーリング層 → 畳み込み層 → 全結合層', '畳み込み層 → 全結合層 → プーリング層'],
+        correct: 0,
+        exp: 'CNNは畳み込み層（特徴抽出）→ プーリング層（サイズ縮小）→ 全結合層（分類）の構造が基本。'
+      },
+      {
+        q: '第3次AIブームの火付け役となった2012年のCNNモデルはどれですか？',
+        choices: ['AlexNet', 'LeNet', 'ResNet', 'VGG'],
+        correct: 0,
+        exp: 'AlexNetが2012年のILSVRCで圧倒的な精度で優勝し、ディープラーニングの有効性を証明。第3次AIブームのきっかけになった。'
+      },
+      {
+        q: 'ResNetの特徴として正しいのはどれですか？',
+        choices: ['残差接続で152層を実現し画像認識で人間の精度を超えた', 'Inceptionモジュールで処理を効率化した', 'シンプルに層を深くした（VGGより深い）', '最初期のCNNモデルで手書き文字認識に使われた'],
+        correct: 0,
+        exp: 'ResNetは2015年のILSVRCで優勝。残差接続（Skip Connection）により152層という超深層ネットワークを実現し、人間の認識精度を上回った。'
+      },
+      {
+        q: 'ResNetの残差接続とは何ですか？',
+        choices: ['入力をそのまま出力に足すことで勾配消失・劣化問題を解決する', '複数の異なるサイズのフィルターを並列に使う', 'プーリング層を省略して処理を高速化する', '全結合層を残差で置き換える'],
+        correct: 0,
+        exp: '残差接続はx + F(x)の形で入力xをそのままショートカットで出力に加算。勾配が直接伝わり、深い層でも学習できるようになる。'
+      },
+      {
+        q: 'オートエンコーダの構造として正しいのはどれですか？',
+        choices: ['エンコーダ → 潜在変数（ボトルネック）→ デコーダ', '畳み込み層 → プーリング層 → 全結合層', '入力層 → 隠れ層 → 出力層（分類のみ）', 'エンコーダ → デコーダ（潜在変数なし）'],
+        correct: 0,
+        exp: 'オートエンコーダは入力を圧縮（エンコード）して潜在変数を作り、そこから元の入力を再構成（デコード）する。次元削減・異常検知に使う。'
+      },
+      {
+        q: 'オートエンコーダは教師あり・教師なし学習のどちらですか？',
+        choices: ['教師なし学習', '教師あり学習', '強化学習', '半教師あり学習'],
+        correct: 0,
+        exp: 'オートエンコーダは正解ラベルを使わず、入力データ自体を目標として再構成を学習する教師なし学習。'
+      },
+      {
+        q: 'TPUを開発した企業はどこですか？',
+        choices: ['Google', 'NVIDIA', 'Apple', 'Intel'],
+        correct: 0,
+        exp: 'TPU（Tensor Processing Unit）はGoogleが設計したディープラーニング専用のプロセッサ。TensorFlowと組み合わせて使用する。'
+      },
+      {
+        q: 'Q学習の特徴として正しいのはどれですか？',
+        choices: ['価値ベース・オフポリシー・最大Q値で更新', '価値ベース・オンポリシー・実際の行動のQ値で更新', '方策ベース・方策を直接学習', 'Actor-Critic・方策と価値を同時に学習'],
+        correct: 0,
+        exp: 'Q学習は価値ベース手法でオフポリシー（異なる方策でも学習可能）。Q値更新式に最大のQ値を使って最適方策を学ぶ。'
+      },
+      {
+        q: 'PPOが使われている代表的なシステムはどれですか？',
+        choices: ['ChatGPTのRLHF（人間フィードバックからの強化学習）', 'AtariゲームのDQN', '囲碁AI（AlphaGo）', '自動運転システム'],
+        correct: 0,
+        exp: 'PPO（Proximal Policy Optimization）はActor-Criticの一種。ChatGPTではRLHF（人間の評価を報酬にした強化学習）にPPOが使われた。'
+      },
+      {
+        q: 'DQNとは何ですか？',
+        choices: ['Q学習とディープラーニングを組み合わせAtariゲームで人間を超えた手法', 'ディープラーニングのみを使った強化学習', 'Q学習のみを使った価値ベース手法', '方策勾配法の改良版'],
+        correct: 0,
+        exp: 'DQN（Deep Q-Network）はQ学習にニューラルネットワークを組み合わせたもの。DeepMindが開発し、Atariゲームで人間レベルを達成した。'
+      },
+      {
+        q: 'TD学習（Temporal Difference Learning）とは何ですか？',
+        choices: ['動的計画法とモンテカルロ法のいいとこどり・Q学習はTD学習の一種', '動的計画法の改良版・環境モデルが必要', 'モンテカルロ法の改良版・エピソード終了後に更新', '方策勾配法と価値ベース手法を組み合わせたもの'],
+        correct: 0,
+        exp: 'TD学習はエピソード途中でも更新可能（モンテカルロ法の改善）かつ環境モデル不要（動的計画法の改善）。Q学習・SARSAはTD学習の一種。'
+      },
+      {
+        q: 'モンテカルロ法（強化学習）の特徴として正しいのはどれですか？',
+        choices: ['実際に試行してエピソード終了後に更新する', '環境が完全にわかる場合に使うモデルベース手法', 'ミニバッチごとに頻繁に更新する', '目標値を固定して学習を安定させる'],
+        correct: 0,
+        exp: 'モンテカルロ法はゲーム1回（エピソード）を最後までプレイしてから報酬を遡って更新する。環境モデルは不要だがエピソード終了まで待つ必要がある。'
+      },
+      {
+        q: 'Leaky ReLUがReLUより優れている点は何ですか？',
+        choices: ['死にかけニューロン問題（Dying ReLU）を改善する', '計算がReLUより速い', '勾配消失問題をReLUより強く解消する', '出力の合計が1になる'],
+        correct: 0,
+        exp: 'ReLUはx<0で出力が常に0になりニューロンが「死ぬ」問題がある。Leaky ReLUはx<0でも小さな負の傾きを持ち、ニューロンの死を防ぐ。'
+      },
+      {
+        q: 'スケーリングの法則とは何ですか？',
+        choices: ['モデルサイズ・データ量・計算量を増やすほど性能が向上する', '小さいモデルでも大量データで学習すれば大きいモデルに勝てる', '層を深くするほど必ずしも性能は上がらない', 'バッチサイズを大きくするほど精度が上がる'],
+        correct: 0,
+        exp: 'スケーリング則（Scaling Laws）はGPTシリーズで実証。モデルサイズ・データ量・計算量の3要素をスケールアップするとべき乗則に従い性能が向上する。'
+      },
+      {
+        q: 'Chinchillaの法則とは何ですか？',
+        choices: ['モデルサイズとデータ量をバランスよく増やすべき', 'モデルサイズだけを増やすのが最も効率的', 'データ量だけを増やすのが最も効率的', '計算量を増やすとモデルサイズは関係ない'],
+        correct: 0,
+        exp: 'DeepMindのChinchillaモデルで示された法則。モデルパラメータ数に対して約20倍のトークンデータが最適で、モデルサイズとデータ量のバランスが重要。'
+      },
+      {
+        q: 'GoogLeNet（Inception）の特徴として正しいのはどれですか？',
+        choices: ['Inceptionモジュールで複数サイズのフィルターを並列適用し効率化', '残差接続で152層を実現', 'シンプルに層を深くしただけの構造', '最初期のCNNモデル'],
+        correct: 0,
+        exp: 'GoogLeNetは2014年のILSVRC優勝モデル。Inceptionモジュールは1×1、3×3、5×5の畳み込みを並列に行い、計算効率を大幅に改善した。'
+      },
+      {
+        q: 'GPUがディープラーニングに適している理由は何ですか？',
+        choices: ['並列計算が得意で行列演算を高速処理できるから', '消費電力が少ないから', 'メモリ容量が大きいから', '順次処理が高速だから'],
+        correct: 0,
+        exp: 'GPUは元々グラフィックス処理用に設計され、多数のコアで並列計算が得意。ニューラルネットワークの行列演算を非常に高速に処理できる。'
+      },
+      {
+        q: 'バンディットアルゴリズムの核心となる概念は何ですか？',
+        choices: ['探索（Exploration）と活用（Exploitation）のトレードオフ', '報酬の最大化のみ', '状態空間の最小化', '方策の確率的選択'],
+        correct: 0,
+        exp: 'バンディットアルゴリズムは「新しい選択肢を探索（Exploration）するか、今の最善策を活用（Exploitation）するか」のトレードオフが核心。'
+      },
+      {
+        q: 'Leaky ReLUとPReLUの違いとして正しいのはどれですか？',
+        choices: ['PReLUは傾きを学習で決めるが、Leaky ReLUは傾きが固定値', 'Leaky ReLUは傾きを学習で決めるが、PReLUは傾きが固定値', '両方とも傾きを学習で決める', '両方とも傾きが固定値'],
+        correct: 0,
+        exp: 'Leaky ReLUのx<0の傾きは固定値（例えば0.01）。PReLU（Parametric ReLU）はその傾きをパラメータとして学習で最適化する。'
+      },
+      {
+        q: 'SARSAの特徴として正しいのはどれですか？',
+        choices: ['価値ベース・オンポリシー・実際に選択した行動のQ値で更新', '価値ベース・オフポリシー・最大Q値で更新', '方策ベース・方策を直接学習する', 'Actor-Critic・ChatGPTのRLHFに使用'],
+        correct: 0,
+        exp: 'SARSAはQ学習に似るが、更新時に実際に選んだ行動のQ値を使う（オンポリシー）。Q学習（オフポリシー）は最大Q値を使う点が異なる。'
+      },
+      {
+        q: 'VAE（変分オートエンコーダ）は何に発展・活用されましたか？',
+        choices: ['画像などの生成AI', '物体検出システム', '音声認識システム', 'ゲームAIの強化学習'],
+        correct: 0,
+        exp: 'VAEはオートエンコーダを確率的に拡張したもの。潜在空間が滑らかなため補間や新サンプル生成が可能で、画像生成AIの基礎技術になった。'
+      }
+    ]
+  },
+  {
+    id: 4,
+    icon: '🔬',
+    name: 'CHAPTER 4',
+    title: 'ディープラーニングの研究分野',
+    status: 'progress',
+    questions: [
+      {
+        q: 'セマンティックセグメンテーションの説明として正しいのはどれですか？',
+        choices: ['ピクセル単位でクラスを判定する', '画像全体が何かを判定する', '物体の位置をバウンディングボックスで特定する', '物体ごとに領域を個別に分離する'],
+        correct: 0,
+        exp: 'セマンティックセグメンテーションは全ピクセルに対してクラス（道路・空・人など）を割り当てる。物体を個別に区別しないのがインスタンスセグメンテーションとの違い。'
+      },
+      {
+        q: '物体検出の主な評価指標はどれですか？',
+        choices: ['mAP（mean Average Precision）', 'AUC', 'BLEUスコア', 'WER'],
+        correct: 0,
+        exp: 'mAPは各クラスの平均適合率（AP）の平均。物体検出モデル（YOLO・Faster R-CNNなど）の性能比較に標準的に使われる。'
+      },
+      {
+        q: 'R-CNNの問題点として正しいのはどれですか？',
+        choices: ['精度は高いが処理が非常に遅い', '精度は低いが高速に動作する', '並列処理ができない設計', '1段階検出しか対応できない'],
+        correct: 0,
+        exp: 'R-CNNは候補領域ごとにCNNを別々に適用するため計算が非効率で遅い。これを解決したのがFast R-CNN（特徴マップ共有）。'
+      },
+      {
+        q: 'YOLOの特徴として正しいのはどれですか？',
+        choices: ['1段階検出でリアルタイム処理が可能', '領域ごとにCNNを適用する2段階検出', '特徴マップを共有してFast R-CNNより高速', 'RPNで領域提案を自動化'],
+        correct: 0,
+        exp: 'YOLO（You Only Look Once）は画像全体を1回のネットワーク通過で物体検出する1段階検出器。高速なのでリアルタイム処理に適している。'
+      },
+      {
+        q: 'U-Netが特に有名な応用分野はどれですか？',
+        choices: ['医療画像分析（腫瘍・臓器の領域分割）', '自動運転の障害物検知', '自然言語処理の文書分類', '音声認識の音素分類'],
+        correct: 0,
+        exp: 'U-NetはRonnebergerらが2015年に提案。エンコーダ・デコーダ構造とスキップ接続により少ないデータでも高精度なセグメンテーションが可能。医療画像分析で特に有名。'
+      },
+      {
+        q: 'セグメンテーションの評価指標として使われるのはどれですか？',
+        choices: ['IoU・mIoU', 'mAP', 'BLEUスコア', 'WER（単語誤り率）'],
+        correct: 0,
+        exp: 'IoU（Intersection over Union）は予測領域と正解領域の重なり割合。mIoUは全クラスのIoUの平均で、セグメンテーションの主要評価指標。'
+      },
+      {
+        q: '形態素解析の説明として正しいのはどれですか？',
+        choices: ['文章を意味の最小単位（形態素）に分割し品詞を特定する', '単語どうしの文法的な関係を分析する', '意味の薄いストップワードを削除する', '文章を固定長ベクトルに変換する'],
+        correct: 0,
+        exp: '形態素解析はNLPの前処理の基本。「私は学校へ行く」→「私/は/学校/へ/行く」のように分割し、各形態素の品詞を判定する。代表ツールはMeCab。'
+      },
+      {
+        q: 'TF-IDFとは何ですか？',
+        choices: ['TF（単語頻度）×IDF（逆文書頻度）で単語の重要度を数値化する手法', '単語の出現回数だけを数えるBoW手法', '単語の意味を考慮したベクトル（Word2Vec）', '文脈全体を考慮した双方向の表現（BERT）'],
+        correct: 0,
+        exp: 'TFは文書内の単語頻度、IDFは全文書での出現レア度（希少なほど高い）。TF-IDFは文書内で重要な単語（よく出るが他文書には少ない）を高く評価する。'
+      },
+      {
+        q: 'Word2Vecの特徴として正しいのはどれですか？',
+        choices: ['単語の意味を考慮したベクトル（分散表現）で表す', '単語の出現回数だけを数える', '該当する場所だけ1・それ以外は0のベクトル', '文脈全体を考慮した双方向の文脈依存表現'],
+        correct: 0,
+        exp: 'Word2Vecは単語を低次元の密なベクトルで表現。意味的に近い単語は近くに配置され、「王 - 男 + 女 ≈ 女王」のような演算が可能。'
+      },
+      {
+        q: 'Seq2Seqの問題点として正しいのはどれですか？',
+        choices: ['固定長ベクトルに全情報を圧縮するため長文の精度が落ちる', '並列処理ができないため計算が遅い', 'RNNを使わないため系列データに弱い', 'Attentionを使いすぎて計算コストが高い'],
+        correct: 0,
+        exp: 'Seq2Seqはエンコーダが文章全体を固定長ベクトル（context vector）に圧縮する。長文になるほど情報が失われ、精度が落ちる問題があった。'
+      },
+      {
+        q: 'Transformerの特徴として正しいのはどれですか？',
+        choices: ['RNNなし・Attentionだけで構成・並列処理可能・現在の主流', 'RNNとAttentionを組み合わせた手法', 'エンコーダのみで構成される', '畳み込み層とAttentionを組み合わせた手法'],
+        correct: 0,
+        exp: 'Transformerは「Attention is All you Need」（2017年）で提案。RNNを使わずAttentionのみで実装し、並列処理が可能になった。現在のLLMの基礎。'
+      },
+      {
+        q: '機械翻訳の評価指標はどれですか？',
+        choices: ['BLEUスコア', 'AUC', 'mAP', 'WER（単語誤り率）'],
+        correct: 0,
+        exp: 'BLEU（Bilingual Evaluation Understudy）は機械翻訳の自動評価指標。参照翻訳との n-gram の一致率で計算し、0〜1の値をとる。'
+      },
+      {
+        q: 'BERTの事前学習タスクとして正しいのはどれですか？',
+        choices: ['MLM（マスク予測）と NSP（次文予測）', 'CLM（次単語予測）のみ', 'RLHFで文章を評価', 'GANで文章を生成'],
+        correct: 0,
+        exp: 'BERTはMLM（文章の15%をマスクして予測）とNSP（2文が連続するか予測）の2つのタスクで事前学習。双方向に文脈を考慮できる。'
+      },
+      {
+        q: 'GPTとBERTの最大の違いとして正しいのはどれですか？',
+        choices: ['GPTは単方向で文章生成に強く、BERTは双方向で文章理解に強い', 'BERTは単方向で文章生成に強く、GPTは双方向で文章理解に強い', '両方双方向で用途は同じ', '両方単方向で用途は同じ'],
+        correct: 0,
+        exp: 'GPTは左から右の単方向（CLM：次単語予測で学習）なので文章生成に強い。BERTは双方向（MLMで学習）なので文書分類・QAなど理解タスクに強い。'
+      },
+      {
+        q: 'GANの仕組みとして正しいのはどれですか？',
+        choices: ['生成器（Generator）と識別器（Discriminator）が競争して学習する', 'ノイズをかけて取り除くことで生成する', '確率分布から潜在変数を経由して生成する', '大量テキストで事前学習してから生成する'],
+        correct: 0,
+        exp: 'GANはGeneratorが偽データを生成し、Discriminatorが本物か偽物かを判定する競争で学習。高品質な画像を生成できるが学習が不安定。'
+      },
+      {
+        q: '拡散モデルの特徴として正しいのはどれですか？',
+        choices: ['ノイズ除去で生成・最高品質だが生成速度が遅い', '生成器と識別器の競争・高品質だが学習不安定', '確率分布から生成・安定だが画質はやや低い', '大量テキストで事前学習・テキスト生成に特化'],
+        correct: 0,
+        exp: '拡散モデルはデータに段階的にノイズを加え、それを逆転してノイズを除去することで生成する。DALL-E・Stable Diffusion・Midjourneyが代表例。'
+      },
+      {
+        q: 'Stable Diffusionが採用している技術の名前はどれですか？',
+        choices: ['潜在拡散モデル（Latent Diffusion Model）', '標準的な拡散モデル（ピクセル空間）', 'VAE（変分オートエンコーダ）のみ', 'GAN（敵対的生成ネットワーク）'],
+        correct: 0,
+        exp: 'Stable Diffusionはピクセル空間ではなく潜在空間でノイズ除去を行う潜在拡散モデル（LDM）を採用。計算コストを大幅に削減している。'
+      },
+      {
+        q: 'VAEの損失関数の構成として正しいのはどれですか？',
+        choices: ['再構成誤差 ＋ KLダイバージェンス', '交差エントロピー ＋ L2正則化', '平均二乗誤差 ＋ L1正則化', '生成器の誤差 ＋ 識別器の誤差'],
+        correct: 0,
+        exp: 'VAEの損失は「再構成誤差（元の入力を正確に再現できるか）」と「KLダイバージェンス（潜在変数が正規分布に近いか）」の和。'
+      },
+      {
+        q: '音声認識のパイプラインで「FFT（高速フーリエ変換）」が行うことは何ですか？',
+        choices: ['音声信号を周波数成分に分解する', 'アナログ信号をデジタルに変換する（AD変換）', '周波数スペクトルからMFCC特徴量を計算する', 'テキストに変換する最終ステップ'],
+        correct: 0,
+        exp: 'FFTは時間領域の音声信号を周波数領域のスペクトルに変換する。音声のどの周波数成分がどれだけ含まれるかを可視化できる。'
+      },
+      {
+        q: 'MFCCとは何ですか？',
+        choices: ['メル周波数ケプストラム係数・音声認識の主要な特徴量', '音声のAD変換に使われるアルゴリズム', '音声を周波数に分解する高速アルゴリズム', '音声認識モデルの評価指標'],
+        correct: 0,
+        exp: 'MFCC（Mel-Frequency Cepstral Coefficients）は人間の聴覚特性（メルスケール）を考慮した音声特徴量。長年、音声認識の標準的な入力特徴として使われた。'
+      },
+      {
+        q: 'サンプリング定理とはどのような内容ですか？',
+        choices: ['最高周波数の2倍以上のサンプリング周波数が必要', '最高周波数と同じサンプリング周波数で十分', '最低周波数の2倍以上のサンプリング周波数が必要', 'サンプリング周波数はデータ量に比例する'],
+        correct: 0,
+        exp: 'ナイキスト・シャノンのサンプリング定理。信号に含まれる最高周波数の2倍以上でサンプリングすれば元の信号を完全に復元できる。CDは44.1kHz（可聴域の約2倍）。'
+      },
+      {
+        q: 'OpenAIが開発した多言語対応の音声認識モデルはどれですか？',
+        choices: ['Whisper', 'BERT', 'DALL-E', 'GPT-4V'],
+        correct: 0,
+        exp: 'Whisperは2022年にOpenAIが公開した音声認識モデル。99言語に対応し、Transformerベース。強力なノイズ耐性と多言語対応が特徴。'
+      },
+      {
+        q: '音声認識の評価指標として使われるのはどれですか？',
+        choices: ['WER（Word Error Rate・単語誤り率）', 'BLEUスコア', 'mAP', 'AUC'],
+        correct: 0,
+        exp: 'WERは認識誤りの割合。（挿入数 + 削除数 + 置換数）/ 参照文の単語数 で計算する。0に近いほど高精度な音声認識。'
+      },
+      {
+        q: 'CLIPの特徴として正しいのはどれですか？',
+        choices: ['テキストと画像を同じベクトル空間で表現する対照学習モデル', 'テキストのみを処理する大規模言語モデル', '画像のみを処理するCNNモデル', '音声と画像を組み合わせて処理するモデル'],
+        correct: 0,
+        exp: 'CLIP（Contrastive Language-Image Pre-training）はOpenAIが開発。テキストと画像を対照学習で同じ埋め込み空間に配置し、ゼロショット画像分類が可能。'
+      },
+      {
+        q: 'DQNの2つの工夫（経験再生・ターゲットネットワーク）の共通の目的はどれですか？',
+        choices: ['学習を安定させるため', '学習を高速化するため', 'モデルサイズを小さくするため', '探索（Exploration）を促進するため'],
+        correct: 0,
+        exp: '経験再生はランダムサンプリングでデータの相関を排除、ターゲットネットワークは目標Q値を一定期間固定。どちらも学習の不安定さを改善するための工夫。'
+      },
+      {
+        q: 'Actor-Criticにおける「Actor」と「Critic」の役割として正しいのはどれですか？',
+        choices: ['Actorは行動（方策）を決め、Criticはその行動の良し悪しを評価する', 'Actorは価値関数を学習し、Criticは方策を学習する', '両方が方策を同時に独立して学習する', '両方が価値関数を同時に独立して学習する'],
+        correct: 0,
+        exp: 'Actor-CriticはActorが方策π(a|s)を学習して行動を選択し、Criticが価値関数V(s)を学習してActorの行動を評価・指導する構造。PPOもこの一種。'
+      },
+      {
+        q: 'ドメインランダマイゼーションの目的はどれですか？',
+        choices: ['Sim-to-Realギャップを縮小するためシミュレーションのパラメータをランダム化する', '学習データの多様性を上げてデータ拡張を行う', 'ハイパーパラメータを自動で最適化する', '強化学習の報酬関数を自動設計する'],
+        correct: 0,
+        exp: 'ドメインランダマイゼーションはシミュレーション内の環境パラメータ（重力・摩擦・色など）をランダムに変化させ、実世界への転移（Sim-to-Real）を助ける技術。'
+      },
+      {
+        q: 'Faster R-CNNの特徴として正しいのはどれですか？',
+        choices: ['RPN（Region Proposal Network）で領域提案を自動化しさらに高速化した', '特徴マップを共有して約10倍高速化した（Fast R-CNNの特徴）', '1段階検出でリアルタイム処理可能（YOLOの特徴）', '領域ごとにCNNを別途適用する（R-CNNの特徴）'],
+        correct: 0,
+        exp: 'Faster R-CNNはRPNを導入し候補領域の生成も学習で行うことで、Fast R-CNNよりさらに高速化した。2段階検出の完成形として高い精度と速度を実現。'
+      },
+      {
+        q: 'GLUE/SuperGLUEとは何ですか？',
+        choices: ['自然言語処理モデルの総合的な評価ベンチマーク', '画像認識の評価ベンチマーク', '音声認識の評価ベンチマーク', '強化学習の評価ベンチマーク'],
+        correct: 0,
+        exp: 'GLUEは自然言語推論・感情分析など多様なNLPタスクを含む総合ベンチマーク。BERTがほぼ人間スコアを達成したため難易度を上げたSuperGLUEが登場。日本語版はJGLUE。'
+      },
+      {
+        q: 'OpenAIが開発したテキストから動画を生成するモデルはどれですか？',
+        choices: ['Sora', 'DALL-E', 'Whisper', 'Codex'],
+        correct: 0,
+        exp: 'Soraは2024年にOpenAIが発表したテキストから動画を生成するモデル。拡散モデルとTransformerを組み合わせ、高品質な長時間動画の生成が可能。'
+      },
+      {
+        q: 'GANの問題点として正しくないものはどれですか？',
+        choices: ['生成速度が遅い', '学習が不安定になりやすい', 'モード崩壊（一部パターンしか生成しない）が起きる', '学習の調整が難しい'],
+        correct: 0,
+        exp: 'GANの問題点は「学習不安定・モード崩壊・調整の難しさ」。生成速度が遅いのは拡散モデルの問題点であり、GANは比較的高速に生成できる。'
+      },
+      {
+        q: 'LDA（Latent Dirichlet Allocation）トピックモデルの特徴として正しいのはどれですか？',
+        choices: ['大量の文書から隠れたトピックを自動発見する教師なし学習', '正解ラベルを使って文書を分類する教師あり学習', '単語の分散表現を学習する手法', '機械翻訳に特化した言語モデル'],
+        correct: 0,
+        exp: 'LDAは潜在的ディリクレ配分法。ラベルなしで文書コーパスから潜在的なトピック構造を自動発見する教師なし学習。大量のニュース分類などに活用される。'
+      },
+      {
+        q: 'マルチモーダルAIの説明として正しいのはどれですか？',
+        choices: ['テキスト・画像・音声・動画など複数種類のデータを組み合わせて処理する技術', 'テキストのみを処理する最新のLLM技術', '複数のモデルをアンサンブルして精度を上げる技術', 'マルチタスク学習で複数のNLPタスクを同時に解く技術'],
+        correct: 0,
+        exp: 'マルチモーダルは「複数のモダリティ（様式）」の意味。CLIPやGPT-4V・Geminiなどが代表例で、医療診断・自動運転などへの応用が進む。'
+      }
+    ]
+  },
+  {
+    id: 5,
+    icon: '📘',
+    name: 'CHAPTER 5',
+    title: 'AIプロジェクトに必要な知識',
+    status: 'done',
+    questions: [
+      {
+        q: 'BPR（Business Process Re-engineering）とはどのような手法ですか？',
+        choices: ['業務プロセスを根本から再設計する経営手法', '業務プロセスを少しずつ改善していく手法', '組織の人員配置を最適化する手法', 'データ分析によって業務効率を改善する手法'],
+        correct: 0,
+        exp: 'BPRは既存プロセスの「改善（BPI）」ではなく「再設計」が本質。コスト・品質・スピードなどを劇的に向上させることを目的とする。'
+      },
+      {
+        q: 'AIプロジェクトに向いている開発手法はどれですか？',
+        choices: ['アジャイル開発（反復・改善を重視）', 'ウォーターフォール開発（計画重視・変更困難）', 'BPR（業務プロセス再設計）', 'ウォーターフォールとアジャイルは同じくらい向いている'],
+        correct: 0,
+        exp: 'AIプロジェクトは試行錯誤が多く変更が頻発するため、短いサイクルで反復・改善するアジャイル開発が最適。ウォーターフォールとは相性が悪い。'
+      },
+      {
+        q: 'ウォーターフォール開発の特徴として正しいのはどれですか？',
+        choices: ['工程を順番に進める・変更が困難・AIとの相性が悪い', '短いサイクルで反復・改善する・変更しやすい', '成果物ではなく作業を提供する契約形態', 'データ分析を中心に置いた開発手法'],
+        correct: 0,
+        exp: 'ウォーターフォールは要件定義→設計→実装→テストと順に進む。工程を逆戻りできないため変更が難しく、仕様変更の多いAIプロジェクトには不向き。'
+      },
+      {
+        q: 'NDA（秘密保持契約）について正しいのはどれですか？',
+        choices: ['プロジェクト開始前・機密情報開示前に締結するのが原則', 'プロジェクト終了後に遡って締結する', '成果物の納品完了が目的の契約', 'AIプロジェクトでは不要な契約'],
+        correct: 0,
+        exp: 'NDA（Non-Disclosure Agreement）は秘密情報を外部に漏らさないことを約束する契約。情報を開示する前に締結するのが鉄則。'
+      },
+      {
+        q: '準委任契約の特徴として正しいのはどれですか？',
+        choices: ['成果物の完成義務なし・善管注意義務あり・AIプロジェクトに多い', '成果物の完成が義務・AIには向かない', '機密情報を守る義務を定めた契約', '作業の完了ではなく成果物の引き渡しが目的'],
+        correct: 0,
+        exp: '準委任契約は作業・労務の提供を約束する契約。AIは結果を保証できないため、成果物完成を義務とする請負契約より準委任契約が向いている。'
+      },
+      {
+        q: 'AIプロジェクトで請負契約より準委任契約が向いている理由はどれですか？',
+        choices: ['AIは結果（精度・性能）を保証できないため', '準委任の方がコストが安いため', '著作権が委託者に帰属するため', '法律で義務付けられているため'],
+        correct: 0,
+        exp: '請負契約は成果物の完成を義務とするが、AIの性能は保証が難しい。そのため作業の提供を約束する準委任契約の方がAI案件には適している。'
+      },
+      {
+        q: 'DXとデジタル化の違いとして正しいのはどれですか？',
+        choices: ['DXはビジネスモデル・組織ごと変革すること、デジタル化は既存業務のデジタル置き換え', 'DXとデジタル化は同じ意味', 'DXは大企業のみ、デジタル化は中小企業向け', 'DXはAI専用の概念'],
+        correct: 0,
+        exp: 'デジタル化は既存業務をITで効率化すること。DXはデジタル技術でビジネスモデルや組織・文化ごと変革すること。「デジタル化 ≠ DX」が重要な区別。'
+      },
+      {
+        q: '「2025年の崖」とは何ですか？',
+        choices: ['レガシーシステムの老朽化によりDXが進まなければ2025年以降に大きな経済損失が生じるという警告', '2025年にAIが人間の知能を超えるという予測', '2025年にデータ量が爆発的に増加するという予測', 'シンギュラリティの別名'],
+        correct: 0,
+        exp: '経済産業省が2018年に発表したDXレポートのキーワード。2025年以降、老朽化したレガシーシステムが足かせとなり、最大12兆円/年の損失が生じると警告した。'
+      },
+      {
+        q: 'オープンイノベーションを提唱したのは誰ですか（何年）？',
+        choices: ['ヘンリー・チェスブロウ（2003年）', 'レイ・カーツワイル（2001年）', 'イーライ・パリサー（2011年）', 'ダグラス・レナート（1984年）'],
+        correct: 0,
+        exp: 'ヘンリー・チェスブロウが2003年に提唱。外部の知識・技術・アイデアを積極的に取り込み、内部の知識も外部に提供することで革新を生む手法。'
+      },
+      {
+        q: 'ビッグデータの「3V」に含まれないのはどれですか？',
+        choices: ['Value（価値）', 'Volume（量）', 'Variety（種類の多様性）', 'Velocity（速度）'],
+        correct: 0,
+        exp: 'ビッグデータの3VはVolume（量）・Variety（多様性）・Velocity（速度）。Valueは「付加的なV」として追加されることがあるが基本の3Vには含まれない。'
+      },
+      {
+        q: 'エッジコンピューティングの特徴として正しいのはどれですか？',
+        choices: ['データ発生場所の近くで処理するため低遅延・リアルタイム処理に最適', 'クラウド上で大規模データを蓄積・分析する技術', '社内にサーバーを置いて管理するオンプレミス方式', 'データを圧縮して通信コストを下げる技術'],
+        correct: 0,
+        exp: 'エッジコンピューティングはデータ発生源（IoTデバイス・工場など）の近くで処理を行う。クラウドへの通信遅延をなくし、自動運転・工場自動化などのリアルタイム処理に適している。'
+      },
+      {
+        q: 'RPAとは何ですか？',
+        choices: ['定型的なPC作業をソフトウェアロボットが自動代行する技術', '実世界でロボットが物理作業を自動化する技術', 'AIが業務プロセス全体を自律的に改善する技術', 'クラウド上でデータ処理を自動化する技術'],
+        correct: 0,
+        exp: 'RPA（Robotic Process Automation）はPC上の定型作業（データ入力・コピー&ペーストなど）をソフトウェアロボットが代行する技術。物理的なロボットとは無関係。'
+      },
+      {
+        q: 'MLOpsとは何ですか？',
+        choices: ['機械学習モデルの開発・運用・保守を継続的に効率化する手法', '機械学習の学習アルゴリズムの総称', 'ディープラーニングモデルの種類名', 'データ収集・アノテーションの方法論'],
+        correct: 0,
+        exp: 'MLOps（Machine Learning Operations）はML開発をDevOpsの考え方で実践する手法。モデルの継続的な再学習・監視・デプロイを効率化する。Dockerが核心技術の一つ。'
+      },
+      {
+        q: 'CRISP-DMの説明として正しいのはどれですか？',
+        choices: ['データマイニング・AIプロジェクトの標準プロセス（6ステップ）', 'アジャイル開発のデータサイエンス特化版', '機械学習アルゴリズムの評価指標', 'クラウドサービスの分類方法'],
+        correct: 0,
+        exp: 'CRISP-DM（CRoss-Industry Standard Process for Data Mining）は業種横断の標準プロセス。ビジネス理解→データ理解→データ準備→モデリング→評価→展開の6ステップ。'
+      },
+      {
+        q: 'CRISP-DMでデータ準備が全工程に占める割合として最も近いのはどれですか？',
+        choices: ['70〜80%', '20〜30%', '10〜20%', '50%程度'],
+        correct: 0,
+        exp: 'データの収集・クレンジング・特徴量エンジニアリングなどのデータ準備がAIプロジェクト工数の70〜80%を占めると言われる。データが最重要リソース。'
+      },
+      {
+        q: 'ブロックチェーンの特徴として正しいのはどれですか？',
+        choices: ['分散管理・改ざんが困難なデータ台帳技術', '中央集権的に管理する高速データベース', 'AIがデータを自動分類する技術', 'クラウド上でデータを暗号化して保管する技術'],
+        correct: 0,
+        exp: 'ブロックチェーンはデータをブロックにまとめてチェーン状に連結し、分散管理する技術。中央管理者なしに改ざん困難なデータ管理が実現できる。'
+      },
+      {
+        q: 'DockerがMLOpsにおいて重要な理由はどれですか？',
+        choices: ['実行環境をコンテナに封じ込め、どこでも同じ環境を再現できるため', 'ディープラーニングの学習を高速化できるため', 'データ収集を自動化できるため', 'モデルの精度を自動評価できるため'],
+        correct: 0,
+        exp: 'Dockerはアプリとその実行環境をコンテナとしてパッケージング。「開発環境では動いたのに本番では動かない」問題を解消し、MLモデルの再現性・移植性を高める。'
+      },
+      {
+        q: 'クローリングで遵守すべきファイルはどれですか？',
+        choices: ['robots.txt（クローリングの許可・拒否を定めたファイル）', 'index.html', 'package.json', '.gitignore'],
+        correct: 0,
+        exp: 'robots.txtはウェブサイト運営者がクローラーのアクセス可否を指定するファイル。法的拘束力はないが慣行として遵守が求められる。著作権・個人情報保護法とも連動。'
+      },
+      {
+        q: '構造化データの例として正しいのはどれですか？',
+        choices: ['顧客管理データベースの表データ（行と列で整理）', 'SNSへの投稿テキスト', '音声録音ファイル', 'スマートフォンで撮影した写真'],
+        correct: 0,
+        exp: '構造化データはスプレッドシートやDBのように行と列で整理された決まった形式のデータ。全データの約20%を占める。古典的MLが得意。'
+      },
+      {
+        q: '全データのうち非構造化データが占める割合として正しいのはどれですか？',
+        choices: ['約80%', '約20%', '約50%', '約30%'],
+        correct: 0,
+        exp: '画像・音声・テキスト・動画など決まった形式を持たない非構造化データが全データの約80%を占める。ディープラーニングはこの非構造化データの処理が得意。'
+      },
+      {
+        q: 'アノテーションとは何ですか？',
+        choices: ['AIが学習できるようデータに正解ラベルを付ける作業', 'データを自動収集する技術', 'モデルの精度を評価する指標', '学習データを水増しする手法'],
+        correct: 0,
+        exp: 'アノテーションは画像に「犬・猫」とラベルを付けたり、文章の感情を「ポジティブ・ネガティブ」と分類したりする作業。AIの教師あり学習に不可欠だが非常にコストがかかる。'
+      },
+      {
+        q: 'アノテーションコストを削減する手法として正しくないものはどれですか？',
+        choices: ['完全教師あり学習のみで大量のラベルを手動確保する', '半教師あり学習（少量のラベルデータで活用）', '自己教師あり学習（ラベルなしで特徴学習）', 'データ拡張（Data Augmentation）'],
+        correct: 0,
+        exp: '完全教師あり学習でラベルを手動確保するのはコストが最もかかる方法。半教師あり・自己教師あり・データ拡張はコストを削減しながら学習データを確保する手法。'
+      },
+      {
+        q: 'アルゴリズムバイアスとはどのような問題ですか？',
+        choices: ['AIが学習データの偏りを反映して特定グループに不公平な判断をしてしまう問題', 'アルゴリズムが最適解に収束しない問題', 'モデルが過学習してしまう問題', 'アルゴリズムの計算が遅すぎる問題'],
+        correct: 0,
+        exp: 'アルゴリズムバイアスはデータの偏りがAIの判断に反映された結果生じる。採用AIが特定の性別・人種を不当に評価した実例がある。データの多様性確保が重要。'
+      },
+      {
+        q: '外れ値（異常値）の扱いとして正しいのはどれですか？',
+        choices: ['文脈によって判断し、無条件に削除するのは誤り', '発見したら必ず削除すべきである', '常に平均値に置き換えるべきである', '外れ値は学習に影響しないので無視でよい'],
+        correct: 0,
+        exp: '外れ値は「入力ミス」なら削除が正しいが、「本物の異常値（不正・故障）」なら重要な情報。文脈・目的によって削除・補完・保持を判断する。'
+      },
+      {
+        q: 'クラウドサービスのIaaS・PaaS・SaaSの違いとして正しいのはどれですか？',
+        choices: ['IaaSはインフラ提供、PaaSはインフラ＋OS・MW、SaaSはすべてクラウドが管理', 'IaaSはアプリまですべて提供、PaaSはインフラのみ、SaaSはOSのみ', '三者とも管理範囲は同じ', 'SaaSが最も利用者側の管理範囲が広い'],
+        correct: 0,
+        exp: 'IaaS（Infrastructure）はサーバー・ストレージ提供、PaaS（Platform）はミドルウェアまで提供、SaaS（Software）はアプリまですべてクラウド側が管理。利用者の管理範囲：IaaS>PaaS>SaaS。'
+      },
+      {
+        q: 'ディープラーニングフレームワークと開発元の正しい組み合わせはどれですか？',
+        choices: ['TensorFlow→Google、PyTorch→Meta（旧Facebook）', 'TensorFlow→Microsoft、PyTorch→Google', 'TensorFlow→Amazon、PyTorch→IBM', '両方ともGoogleが開発'],
+        correct: 0,
+        exp: 'TensorFlowはGoogle（2015年公開）、PyTorchはMeta・旧Facebook（2016年公開）。研究者にはPyTorch、本番環境にはTensorFlowが多い傾向。'
+      },
+      {
+        q: 'IoTの説明として正しいのはどれですか？',
+        choices: ['あらゆるモノがインターネットに接続しデータを送受信する技術', 'データを分散管理・改ざん困難にする技術', 'AIが自律的に意思決定を行う技術', 'ソフトウェアが定型作業を自動化する技術'],
+        correct: 0,
+        exp: 'IoT（Internet of Things）は家電・工場機械・車など「モノ」がインターネットに接続してデータを収集・連携する技術。ビッグデータのデータ源として重要。'
+      },
+      {
+        q: 'オープンデータとは何ですか？',
+        choices: ['誰でも自由に取得・利用・再配布できる公開データ', '企業が有料で提供するデータセット', '機密扱いを解除された政府の内部文書', '匿名加工情報と同義語'],
+        correct: 0,
+        exp: 'オープンデータは政府・自治体・研究機関などが誰でも無料で使えるように公開するデータ。二次利用・商用利用も可能なものが多く、AI学習データとしても活用される。'
+      },
+      {
+        q: 'BPRとBPI（Business Process Improvement）の違いとして正しいのはどれですか？',
+        choices: ['BPRは業務プロセスを根本から「再設計」、BPIは既存プロセスを「改善」', 'BPRは小さな改善、BPIは大規模な再設計', '両者は同じ意味', 'BPRはIT系、BPIは製造業向け'],
+        correct: 0,
+        exp: 'BPR（再設計）はゼロベースで業務プロセスを作り直す抜本的な変革。BPI（改善）は既存プロセスを少しずつ良くする継続的改善活動。G検定では「再設計」がキーワード。'
+      },
+      {
+        q: 'サンプリングとはどのような手法ですか？',
+        choices: ['母集団から一部を取り出して分析・学習に使う手法', 'データに正解ラベルを付ける手法', 'データを匿名化する処理', 'データを正規化・標準化する前処理'],
+        correct: 0,
+        exp: 'サンプリングは全データ（母集団）から代表的な一部を抽出する手法。大量データを扱う機械学習では適切なサンプリングが精度に大きく影響する。'
+      },
+      {
+        q: 'クラウドとオンプレミスの比較として正しいのはどれですか？',
+        choices: ['クラウドは初期費用が低く柔軟性が高い・AIプロジェクトとの相性が良い', 'オンプレミスの方が常にコストが安い', 'セキュリティはクラウドの方が必ず劣る', 'AIプロジェクトにはオンプレミスの方が適している'],
+        correct: 0,
+        exp: 'クラウドは初期投資不要・必要な時に必要な分だけ使える柔軟性が高い。大量のGPUが必要なAI学習もクラウドで調達しやすく、AIプロジェクトとの相性が良い。'
+      }
+    ]
+  },
+  {
+    id: 6,
+    icon: '📖',
+    name: 'CHAPTER 6',
+    title: 'AIの社会実装と法律・倫理',
+    status: 'done',
+    questions: [
+      {
+        q: '個人識別符号の「身体的特徴をデータ化したもの」として正しくないものはどれですか？',
+        choices: ['マイナンバー', '顔認識データ', '指紋データ', '声紋データ'],
+        correct: 0,
+        exp: 'マイナンバーは「公的ID番号」に分類される個人識別符号。身体的特徴のデータ化には顔・指紋・声紋・虹彩・歩容・DNAが該当する。'
+      },
+      {
+        q: '個人情報保護法が制定された年はどれですか？',
+        choices: ['2003年', '1995年', '2015年', '2020年'],
+        correct: 0,
+        exp: '個人情報保護法は2003年に制定。その後2015年改正（個人識別符号・匿名加工情報の明確化）、2020年改正（漏えい報告義務化・仮名加工情報の追加）と改正が続いた。'
+      },
+      {
+        q: '匿名加工情報の特徴として正しいのはどれですか？',
+        choices: ['第三者提供が本人同意なしでOK・元に戻すことが不可能', '第三者提供は原則NG・社内分析のみ可能', '本人同意があれば第三者提供OK', '特定の条件下で個人を再識別できる'],
+        correct: 0,
+        exp: '匿名加工情報は特定の個人を識別できないよう加工し、元に戻せないようにした情報。本人同意なしで第三者提供が可能（2015年改正）。公表義務あり。'
+      },
+      {
+        q: '仮名加工情報の特徴として正しいのはどれですか？',
+        choices: ['社内分析は可・第三者提供は原則NG・2020年改正で導入', '第三者提供が同意なしでOK・2015年改正で導入', '元に戻すことが不可能・第三者提供OK', '要配慮個人情報と同じ扱い'],
+        correct: 0,
+        exp: '仮名加工情報は照合すれば個人を特定できる可能性がある加工情報。社内分析には使えるが第三者への提供は原則NG。2020年改正で新設された概念。'
+      },
+      {
+        q: '要配慮個人情報の取得に必要なことはどれですか？',
+        choices: ['本人の同意（オプトイン）が必要', '個人情報保護委員会への届出だけで足りる', 'オプトアウト制度で対応可能', '匿名加工すれば自由に取得可能'],
+        correct: 0,
+        exp: '要配慮個人情報（病歴・人種・犯罪歴など）の取得には必ず本人の同意が必要。オプトアウト制度は使用不可。感情的・社会的差別のリスクがある情報として特別扱い。'
+      },
+      {
+        q: 'オプトアウト制度が使えないケースとして正しいのはどれですか？',
+        choices: ['要配慮個人情報・不正取得データ', '通常の氏名・住所のみのデータ', '匿名加工情報', '公開されている個人情報'],
+        correct: 0,
+        exp: 'オプトアウト制度（拒否しない人にはOK）は通常の個人情報に使えるが、要配慮個人情報（病歴・人種など）と不正に取得したデータには使用不可。2020年改正で再提供も原則禁止。'
+      },
+      {
+        q: 'オプトアウト制度の届出先はどこですか？',
+        choices: ['個人情報保護委員会', '経済産業省', '総務省', '法務省'],
+        correct: 0,
+        exp: 'オプトアウトによる第三者提供を行う場合は、個人情報保護委員会への届出と公表が義務。個人情報保護委員会は個人情報保護法の所管機関。'
+      },
+      {
+        q: 'カメラ画像利活用ガイドブックを策定した機関はどこですか？',
+        choices: ['経済産業省・総務省（2018年）', '法務省・文化庁（2020年）', '個人情報保護委員会（2019年）', '内閣府・デジタル庁（2021年）'],
+        correct: 0,
+        exp: 'カメラ画像利活用ガイドブックは経済産業省・総務省が2018年に策定。法的拘束力はないが、顔認識カメラ・監視カメラのデータを個人情報保護法に配慮して活用するための指針。'
+      },
+      {
+        q: '顔が映っているカメラ映像は法的にどのように扱われますか？',
+        choices: ['個人識別符号として個人情報保護法の適用を受ける', '公共の場で撮影すれば個人情報保護法の対象外', '著作権法のみが適用される', '不正競争防止法のみが適用される'],
+        correct: 0,
+        exp: '顔データは身体的特徴をデータ化した「個人識別符号」に該当するため、個人情報保護法の規制を受ける。防犯カメラでも目的外使用・第三者提供には制限がある。'
+      },
+      {
+        q: '著作権と特許権の登録について正しいのはどれですか？',
+        choices: ['著作権は登録不要で創作と同時に自動発生、特許権は特許庁への登録が必要', '著作権は登録が必要、特許権は登録不要', '両方とも登録が必要', '両方とも登録不要で自動発生'],
+        correct: 0,
+        exp: '著作権は創作した瞬間に自動発生（無方式主義）。特許権は特許庁に出願・審査・登録が必要。著作権法の目的は「文化の発展」、特許法は「産業の発展」。'
+      },
+      {
+        q: '著作権の保護期間として正しいのはどれですか？',
+        choices: ['著作者の死後70年', '著作者の死後50年', '出願から20年', '登録から10年（更新可）'],
+        correct: 0,
+        exp: '著作権の保護期間は著作者の死後70年（法人著作物は公表後70年）。2018年の著作権法改正で50年から70年に延長された（TPP対応）。'
+      },
+      {
+        q: '特許権の保護期間として正しいのはどれですか？',
+        choices: ['出願日から20年', '著作者の死後70年', '登録から10年（更新可能）', '登録から25年'],
+        correct: 0,
+        exp: '特許権は出願日から20年間の独占権が与えられる。期間終了後は社会の共有財産となり、誰でも使える。発明内容の公開が前提。'
+      },
+      {
+        q: '2018年著作権法改正のAI学習への影響として正しいのはどれですか？',
+        choices: ['情報解析目的なら営利目的でも原則OK（世界的に珍しい規定）', 'AIによる学習はすべて著作権侵害になる', '非営利目的のみ学習OKとなった', '個人利用のみ学習OKとなった'],
+        correct: 0,
+        exp: '2018年著作権法改正で、情報解析（AIの機械学習を含む）を目的とした著作物の利用は、営利目的でも原則許可された。「享受目的」（作品を楽しむ目的）の利用はNG。'
+      },
+      {
+        q: 'AIが単独で生成した著作物の著作権について正しいのはどれですか？',
+        choices: ['原則として著作権は発生しない（人間の創作的寄与が必要）', 'AIが著作権者になる', 'AIの開発者が自動的に著作権を持つ', 'サービスの利用者が著作権を持つ'],
+        correct: 0,
+        exp: '著作権は「人間の思想・感情を創作的に表現したもの」に与えられる。AIが自律的に生成した著作物には原則として著作権は発生しない。人間の創作的関与の程度が重要。'
+      },
+      {
+        q: 'AIは特許の発明者になれますか？',
+        choices: ['現状はなれない（発明者は人間でなければならない）', 'すでにAIが発明者と認められた事例がある', 'アルゴリズムであれば発明者になれる', '日本のみAIが発明者として認められている'],
+        correct: 0,
+        exp: '特許法上の発明者は現状「人間」のみ。「DABUS」というAIを発明者とした特許出願が世界各国で行われたが、日本を含むほとんどの国で拒絶された。'
+      },
+      {
+        q: '著作者人格権の特徴として正しいのはどれですか？',
+        choices: ['譲渡・放棄ができない（一身専属権）', '企業に譲渡できる', '金銭で売買できる', '死後に消滅する'],
+        correct: 0,
+        exp: '著作者人格権（公表権・氏名表示権・同一性保持権）は著作者の人格・名誉に関わるため、譲渡も放棄もできない一身専属権。著作財産権（複製権など）は譲渡可能。'
+      },
+      {
+        q: '特許として認められる3要件に含まれないのはどれですか？',
+        choices: ['商業的成功性（市場での売上実績）', '新規性（世界で初めての発明）', '進歩性（容易に思いつかない）', '産業上の利用可能性（実際に使える）'],
+        correct: 0,
+        exp: '特許の3要件は「新規性・進歩性・産業上の利用可能性」。市場での成功や収益性は要件に含まれない。AIアルゴリズム単体は特許対象外（具体的な技術応用が必要）。'
+      },
+      {
+        q: '特許と営業秘密の比較として正しいのはどれですか？',
+        choices: ['特許は公開が必要で保護20年、営業秘密は非公開で保護期限なし', '特許は非公開で保護期限なし、営業秘密は公開が必要で保護20年', '両方とも公開が必要', '両方とも非公開で保護期限なし'],
+        correct: 0,
+        exp: '特許は発明内容の公開と引き換えに20年間の独占権を得る。営業秘密は秘密管理が続く限り期限なしで保護されるが、漏洩したら保護を失うリスクがある。'
+      },
+      {
+        q: 'AIのアルゴリズム単体は特許として認められますか？',
+        choices: ['認められない（具体的な技術応用として実装されたものが必要）', 'アルゴリズムそのものが特許対象となる', '学術論文に掲載されていれば特許取得できる', '著作権で保護されるため特許は不要'],
+        correct: 0,
+        exp: '日本の特許法では「自然法則を利用した技術的思想の創作」のみが特許対象。純粋な数学的アルゴリズムや抽象的なアイデアは特許対象外。具体的なハードウェア・ソフトウェアへの応用が必要。'
+      },
+      {
+        q: '不正競争防止法における「営業秘密」の3要件として正しいのはどれですか？',
+        choices: ['秘密管理性・有用性・非公知性', '新規性・進歩性・産業上利用可能性', '秘密管理性・公開性・有用性', '有用性・新規性・商業的価値'],
+        correct: 0,
+        exp: '営業秘密の3要件：①秘密管理性（アクセス制限など管理措置）②有用性（事業活動に役立つ）③非公知性（一般に知られていない）。AI学習済みモデルもこれを満たせば営業秘密として保護できる。'
+      },
+      {
+        q: 'AI学習データが著作権法で保護されない場合、どの法律で保護できますか？',
+        choices: ['不正競争防止法（限定提供データ）', '特許法（発明として保護）', '商標法（ブランドとして保護）', '個人情報保護法（個人情報として保護）'],
+        correct: 0,
+        exp: 'データ（事実の集合）自体は創作性がないため著作権の対象外。2018年不正競争防止法改正で「限定提供データ」として保護対象に追加。学習データの不正取得・使用を規制できる。'
+      },
+      {
+        q: '不正競争防止法の「限定提供データ」とは何ですか？',
+        choices: ['特定の相手に限定して提供されるデータで2018年改正で保護対象に追加', '個人情報を匿名加工したデータ', '特許取得できない発明のデータ', '学習済みモデルのパラメータ'],
+        correct: 0,
+        exp: '限定提供データは「業として特定の相手に提供するデータ」。AIの学習データセットなどが該当。営業秘密と異なり、秘密でなくても「限定的に提供」されていれば保護対象。'
+      },
+      {
+        q: 'フィルターバブルを提唱したのは誰（何年）ですか？',
+        choices: ['イーライ・パリサー（2011年）', 'ジョン・マッカーシー（1956年）', 'ヘンリー・チェスブロウ（2003年）', 'レイ・カーツワイル（2001年）'],
+        correct: 0,
+        exp: 'イーライ・パリサーが2011年に著書「The Filter Bubble」で提唱。SNSやGoogle検索がユーザーの好みに合わせた情報だけを表示し、異なる意見から遮断されてしまう現象。'
+      },
+      {
+        q: 'フィルターバブルの主な原因はどれですか？',
+        choices: ['レコメンドアルゴリズム（AI）が個人の嗜好に合った情報だけを表示し続けること', 'SNSで同じ意見の人同士が集まること（エコーチェンバー）', 'インターネット上のフェイクニュースの増加', '政治的な意図によるコンテンツ操作'],
+        correct: 0,
+        exp: 'フィルターバブルの主因はAIのレコメンドアルゴリズム。エコーチェンバーは人間の行動（同意見の人とのみ交流）が主因で別の概念。どちらも情報の偏りをもたらす点は共通。'
+      },
+      {
+        q: 'フィルターバブルとエコーチェンバーの違いとして正しいのはどれですか？',
+        choices: ['フィルターバブルはアルゴリズムが原因、エコーチェンバーは人間の行動が原因', '両者は同じ現象の別名', 'フィルターバブルは人間の行動が原因、エコーチェンバーはアルゴリズムが原因', 'フィルターバブルはオフライン、エコーチェンバーはオンラインの現象'],
+        correct: 0,
+        exp: 'フィルターバブル：アルゴリズムが好みの情報だけを「見せる」現象。エコーチェンバー：人間が同意見の人とだけ「交流する」ことで意見が増幅される現象。原因が異なる。'
+      },
+      {
+        q: 'LAWSとは何の略ですか？',
+        choices: ['Lethal Autonomous Weapon Systems（自律型致死兵器システム）', 'Large Artificial Weapon Systems', 'Lethal Automated Warfare System', 'Learning Autonomous Weapon Systems'],
+        correct: 0,
+        exp: 'LAWS（Lethal Autonomous Weapon Systems）は人間の判断なしにAIが攻撃目標を選定・攻撃できる自律型致死兵器。ドローンでも人間が操作するものはLAWSではない。'
+      },
+      {
+        q: '「Human OUT of the loop」とはどのような状態ですか？',
+        choices: ['AIが完全自律で判断し人間が関与しない状態・最もリスクが高い', '人間が判断・承認する最も安全な状態', '人間が監視して必要時に介入できる状態', '人間とAIが協調して判断する状態'],
+        correct: 0,
+        exp: 'Human OUT of the loopはAIが完全自律で攻撃判断する最もリスクの高い状態。Human IN the loop（人間が承認）→Human ON the loop（人間が監視・介入可）→Human OUT（完全自律）の順にリスクが高まる。'
+      },
+      {
+        q: '人間が操作するドローンについて正しいのはどれですか？',
+        choices: ['LAWSではない（人間の判断が介在するためLAWSの定義に該当しない）', 'LAWSの一種として分類される', '国際条約で使用が全面禁止されている', 'CCWで規制対象外とされている'],
+        correct: 0,
+        exp: 'LAWSは「人間の判断なしに自律的に攻撃する」システム。人間が操作・判断するドローン（遠隔操作型）はHuman IN/ON the loopに該当し、LAWSではない。'
+      },
+      {
+        q: '個人情報保護法の2020年改正で義務化されたことはどれですか？',
+        choices: ['個人情報の漏えい発生時の報告義務（個人情報保護委員会＋本人への通知）', '匿名加工情報の作成義務', 'オプトアウト制度の廃止', '海外へのデータ移転の全面禁止'],
+        correct: 0,
+        exp: '2020年改正で個人情報の漏えい・滅失・毀損が発生した場合、個人情報保護委員会への報告と本人への通知が義務化された。それまでは努力義務だった。'
+      },
+      {
+        q: 'GDPRと日本の個人情報保護法の比較として正しいのはどれですか？',
+        choices: ['GDPRの方が日本より規制が厳しい', '日本の方がGDPRより規制が厳しい', '両者の規制レベルはほぼ同じ', '個人情報保護法はGDPRに基づいて制定された'],
+        correct: 0,
+        exp: 'EU一般データ保護規則（GDPR）は違反時に最大制裁金が全世界売上の4%または2000万ユーロの高い方という厳しい罰則。日本の個人情報保護法はGDPRより規制が緩やかとされる。'
+      }
+    ]
+  }
+];
+
+// =============================================================
+// APP STATE
+// =============================================================
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let wrongAnswers = [];
+let chapterTitle = '';
+let answered = false;
+
+// =============================================================
+// INIT
+// =============================================================
+function init() {
+  const grid = document.getElementById('chapter-grid');
+  grid.innerHTML = '';
+  chapters.forEach((ch, i) => {
+    const card = document.createElement('div');
+    card.className = 'chapter-card';
+    card.innerHTML = `
+      <div class="chapter-icon">${ch.icon}</div>
+      <div class="chapter-name">${ch.name}</div>
+      <div class="chapter-meta">${ch.title}・全${ch.questions.length}問</div>
+      <span class="chapter-status ${ch.status === 'done' ? 'status-done' : 'status-progress'}">
+        ${ch.status === 'done' ? '✅ 学習完了' : '🔄 学習中'}
+      </span>
+      <div class="card-btns">
+        <button class="card-btn card-btn-10" onclick="startChapter(${i}, 10)">ランダム10問</button>
+        <button class="card-btn card-btn-all" onclick="startChapter(${i}, 0)">全${ch.questions.length}問</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function startChapter(idx, limit) {
+  const ch = chapters[idx];
+  const n = limit || ch.questions.length;
+  chapterTitle = `${ch.icon} ${ch.name}：${ch.title}`;
+  currentQuestions = shuffle([...ch.questions]).slice(0, n);
+  startQuiz();
+}
+
+function startAll(limit) {
+  chapterTitle = '📚 全チャプター総合クイズ';
+  let all = [];
+  chapters.forEach(ch => all = all.concat(ch.questions));
+  all = shuffle(all);
+  currentQuestions = limit ? all.slice(0, limit) : all;
+  startQuiz();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function startQuiz() {
+  currentIndex = 0;
+  score = 0;
+  wrongAnswers = [];
+  document.getElementById('top-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('quiz-chapter-title').textContent = chapterTitle;
+  showQuestion();
+}
+
+// =============================================================
+// QUESTION
+// =============================================================
+function showQuestion() {
+  answered = false;
+  const q = currentQuestions[currentIndex];
+  const total = currentQuestions.length;
+  const progress = ((currentIndex) / total) * 100;
+
+  document.getElementById('progress-fill').style.width = progress + '%';
+  document.getElementById('question-counter').textContent = `${currentIndex + 1} / ${total}`;
+  document.getElementById('q-num').textContent = `問題 ${currentIndex + 1}`;
+  document.getElementById('q-text').textContent = q.q;
+
+  // shuffle choices while tracking correct answer
+  const indices = [0, 1, 2, 3];
+  const shuffled = shuffle([...indices]);
+  const newCorrect = shuffled.indexOf(q.correct);
+
+  const choicesDiv = document.getElementById('choices');
+  choicesDiv.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  shuffled.forEach((origIdx, displayIdx) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-label">${labels[displayIdx]}</span><span>${q.choices[origIdx]}</span>`;
+    btn.onclick = () => selectAnswer(btn, displayIdx, newCorrect, q);
+    choicesDiv.appendChild(btn);
+  });
+
+  document.getElementById('explanation').className = 'explanation';
+  document.getElementById('explanation').innerHTML = '';
+  document.getElementById('next-btn').className = 'next-btn';
+}
+
+function selectAnswer(btn, selected, correct, q) {
+  if (answered) return;
+  answered = true;
+
+  const btns = document.querySelectorAll('.choice-btn');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add('correct');
+    if (i === selected && selected !== correct) b.classList.add('wrong');
+  });
+
+  const expDiv = document.getElementById('explanation');
+  if (selected === correct) {
+    score++;
+    expDiv.innerHTML = `<strong>✓ 正解！</strong><br>${q.exp}`;
+    expDiv.style.background = '#0d1f15';
+    expDiv.style.borderColor = '#166534';
+    expDiv.style.color = '#86efac';
+  } else {
+    wrongAnswers.push({ q: q.q, correct: q.choices[q.correct], yourAnswer: btns[selected].querySelector('span:last-child').textContent });
+    expDiv.innerHTML = `<strong>✗ 不正解</strong>　正解：${btns[correct].querySelector('span:last-child').textContent}<br>${q.exp}`;
+    expDiv.style.background = '#2d1515';
+    expDiv.style.borderColor = '#7f1d1d';
+    expDiv.style.color = '#fca5a5';
+  }
+  expDiv.classList.add('show');
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.textContent = currentIndex + 1 < currentQuestions.length ? '次の問題へ →' : '結果を見る';
+  nextBtn.classList.add('show');
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex < currentQuestions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+// =============================================================
+// RESULT
+// =============================================================
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+
+  const total = currentQuestions.length;
+  const pct = Math.round((score / total) * 100);
+
+  let rank, icon, comment, scoreClass;
+  if (pct >= 90) { rank = 'S ランク'; icon = '🏆'; comment = '素晴らしい！G検定合格レベルの実力です。'; scoreClass = 'score-s'; }
+  else if (pct >= 75) { rank = 'A ランク'; icon = '🌟'; comment = '好調です！あと少しで完璧。苦手分野を重点復習しましょう。'; scoreClass = 'score-a'; }
+  else if (pct >= 60) { rank = 'B ランク'; icon = '📈'; comment = '基礎は固まっています。間違えた問題を重点的に復習しましょう。'; scoreClass = 'score-b'; }
+  else { rank = 'C ランク'; icon = '📚'; comment = '復習が必要な箇所があります。ノートを見直してから再挑戦！'; scoreClass = 'score-c'; }
+
+  let wrongHTML = '';
+  if (wrongAnswers.length > 0) {
+    wrongHTML = `<div class="wrong-list">
+      <h3>間違えた問題（${wrongAnswers.length}問）</h3>
+      ${wrongAnswers.map(w => `
+        <div class="wrong-item">
+          <div class="wrong-q">Q: ${w.q}</div>
+          <div class="wrong-ans">✓ 正解: ${w.correct}</div>
+          <div class="wrong-your">✗ あなたの解答: ${w.yourAnswer}</div>
+        </div>
+      `).join('')}
+    </div>`;
+  }
+
+  document.getElementById('result-card').innerHTML = `
+    <div class="result-icon">${icon}</div>
+    <div class="result-score ${scoreClass}">${pct}%</div>
+    <div class="result-label">${rank}</div>
+    <div class="result-comment">${comment}</div>
+    <div class="result-stats">
+      <div class="stat"><div class="stat-num" style="color:#4ade80">${score}</div><div class="stat-label">正解</div></div>
+      <div class="stat"><div class="stat-num" style="color:#f87171">${total - score}</div><div class="stat-label">不正解</div></div>
+      <div class="stat"><div class="stat-num" style="color:#c4b5fd">${total}</div><div class="stat-label">問題数</div></div>
+    </div>
+    <div class="result-buttons">
+      <button class="result-btn btn-retry" onclick="retryQuiz()">もう一度解く（シャッフル）</button>
+      <button class="result-btn btn-home" onclick="goHome()">チャプター選択に戻る</button>
+    </div>
+    ${wrongHTML}
+  `;
+}
+
+function retryQuiz() {
+  currentQuestions = shuffle([...currentQuestions]);
+  startQuiz();
+}
+
+function goHome() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('top-screen').style.display = 'flex';
+}
+
+init();
+</script>
+</body>
+</html>
